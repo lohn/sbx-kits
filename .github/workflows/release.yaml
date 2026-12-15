@@ -49,7 +49,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
-      contents: write
+      contents: read
       packages: write
       id-token: write
       attestations: write
@@ -91,9 +91,21 @@ jobs:
           subject-digest: ${{ steps.upload.outputs.digest }}
           push-to-registry: true
           create-storage-record: false
+      - name: Generate release App token
+        id: release-app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - name: Verify the release App identity
+        if: steps.release-app.outputs.app-slug != vars.RELEASE_BOT_SLUG
+        run: |
+          echo 'The configured GitHub App does not match RELEASE_BOT_SLUG.' >&2
+          exit 1
       - name: Publish image tags and GitHub Release
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.release-app.outputs.token }}
           IMAGE: ${{ steps.build.outputs.image }}
           DIGEST: ${{ steps.upload.outputs.digest }}
           RESUME: ${{ steps.upload.outputs.resume }}
