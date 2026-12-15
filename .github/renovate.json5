@@ -1,0 +1,91 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
+  "mise": {
+    "minimumReleaseAge": "3 days"
+  },
+  "dockerfile": {
+    // Kit descriptors start with a BuildKit syntax directive.
+    "managerFilePatterns": ["**/*-mixin.yaml"]
+  },
+  "packageRules": [
+    {
+      "matchManagers": ["mise"],
+      "matchPackageNames": ["jdx/jactionlint"],
+      "extractVersion": "^v(?<version>.+)$"
+    },
+    {
+      "matchPackageNames": ["docker/sandbox-kit"],
+      // A new frontend major also requires a kit schema review.
+      "allowedVersions": "/^3$/"
+    },
+    {
+      "matchDatasources": ["custom.noto-sans"],
+      "groupName": "Noto Sans JP and KR"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^\\.dprint\\.json$/"],
+      "matchStrings": ["\"npm:(?<depName>[^\"\\s]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "datasourceTemplate": "npm",
+      "versioningTemplate": "npm"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["blender/blender-mixin.yaml"],
+      "matchStrings": ["version:\\s+default: '(?<currentValue>5\\.2\\.\\d+)'"],
+      "depNameTemplate": "blender",
+      "datasourceTemplate": "custom.blender",
+      "extractVersionTemplate": "^blender-(?<version>5\\.2\\.\\d+)-linux-x64\\.tar\\.xz$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["font-ibm-plex-{mono,sans}/*-mixin.yaml"],
+      "matchStrings": [
+        "version:\\s+default: '(?<currentValue>\\d+\\.\\d+\\.\\d+)'[\\s\\S]*?checksum:\\s+default: '(?<currentDigest>[a-f0-9]{64})'"
+      ],
+      "depNameTemplate": "{{packageFileDir}}",
+      "packageNameTemplate": "{{replace '^font-ibm-' '' packageFileDir}}",
+      "datasourceTemplate": "custom.ibm-plex",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["font-noto-sans-{jp,kr}/*-mixin.yaml"],
+      "matchStrings": [
+        "version:\\s+default: '(?<currentValue>\\d+\\.\\d+)'[\\s\\S]*?checksum:\\s+default: '(?<currentDigest>[a-f0-9]{64})'"
+      ],
+      "depNameTemplate": "{{packageFileDir}}",
+      "packageNameTemplate": "{{#if (equals packageFileDir 'font-noto-sans-jp')}}06_NotoSansCJKjp.zip{{else}}07_NotoSansCJKkr.zip{{/if}}",
+      "datasourceTemplate": "custom.noto-sans",
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)$"
+    }
+  ],
+  "customDatasources": {
+    "blender": {
+      "format": "html",
+      "defaultRegistryUrlTemplate": "https://download.blender.org/release/Blender5.2/"
+    },
+    "ibm-plex": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/IBM/plex/releases?per_page=100",
+      "transformTemplates": [
+        "$[draft = false and prerelease = false and $contains(tag_name, /^@ibm\\/{{packageName}}@[0-9]+\\.[0-9]+\\.[0-9]+$/)]",
+        "$.{ 'version': $split(tag_name, '@')[2], 'hash': assets[name = 'ibm-{{packageName}}.zip'].digest, 'releaseTimestamp': published_at }",
+        "$[$type(hash) = 'string' and $contains(hash, /^sha256:[a-f0-9]{64}$/)]",
+        "{ 'releases': [ $.{ 'version': version, 'digest': $substringAfter(hash, ':'), 'releaseTimestamp': releaseTimestamp } ] }"
+      ]
+    },
+    "noto-sans": {
+      "defaultRegistryUrlTemplate": "https://api.github.com/repos/notofonts/noto-cjk/releases?per_page=100",
+      // Sans2.004 predates GitHub asset digests. Require SHA-256 for every new version.
+      "transformTemplates": [
+        "$[draft = false and prerelease = false and $contains(tag_name, /^Sans[0-9]+\\.[0-9]+$/)]",
+        "$.{ 'version': $substringAfter(tag_name, 'Sans'), 'hash': assets[name = '{{packageName}}'].digest, 'releaseTimestamp': published_at }",
+        "$[(version = '{{currentValue}}' and $not(hash)) or ($type(hash) = 'string' and $contains(hash, /^sha256:[a-f0-9]{64}$/))]",
+        "{ 'releases': [ $.{ 'version': version, 'digest': hash ? $substringAfter(hash, ':') : '', 'releaseTimestamp': releaseTimestamp } ] }"
+      ]
+    }
+  }
+}

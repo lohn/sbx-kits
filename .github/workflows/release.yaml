@@ -1,0 +1,110 @@
+name: Release kits
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: release-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    if: >-
+      github.event.pull_request.merged &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.head.ref == 'release/kits' &&
+      github.event.pull_request.user.login == format('{0}[bot]', vars.RELEASE_BOT_SLUG)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      releases: ${{ steps.plan.outputs.releases }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Read the merged kit versions
+        id: plan
+        run: |
+          releases=$(python3 .github/release.py matrix)
+          echo "releases=$releases" >> "$GITHUB_OUTPUT"
+
+  publish:
+    needs: plan
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.releases) }}
+    name: Publish ${{ matrix.kit }}@${{ matrix.version }}
+    concurrency:
+      group: release-${{ matrix.kit }}
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    env:
+      KIT: ${{ matrix.kit }}
+      VERSION: ${{ matrix.version }}
+      RELEASE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.RELEASE_SHA }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the existing Git tag before publishing
+        run: |
+          ref="refs/tags/$KIT@$VERSION"
+          if git show-ref --verify --quiet "$ref" && [[ $(git rev-parse "$ref^{commit}") != "$RELEASE_SHA" ]]; then
+            echo "$ref already points to a different commit" >&2
+            exit 1
+          fi
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the kit with provenance and an SBOM
+        id: build
+        run: |
+          bash .github/build-kit.sh "$KIT" "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sbx-kit-$KIT" "$RUNNER_TEMP/kit"
+      - name: Upload the image index by digest
+        id: upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ${{ steps.build.outputs.image }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          bash .github/publish-kit.sh "$RUNNER_TEMP/kit" "$IMAGE" "$VERSION"
+      - name: Attest the image index with GitHub Artifact Attestations
+        if: steps.upload.outputs.resume != 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ steps.build.outputs.image }}
+          subject-digest: ${{ steps.upload.outputs.digest }}
+          push-to-registry: true
+          create-storage-record: false
+      - name: Publish image tags and GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.upload.outputs.digest }}
+          RESUME: ${{ steps.upload.outputs.resume }}
+        run: bash .github/finish-release.sh
+
+  # Pick up changes that landed while a kit was waiting for its tag.
+  refresh:
+    needs: [plan, publish]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
+    permissions:
+      contents: read
+    uses: $/.github/workflows/release-pr.yaml
+    secrets:
+      RELEASE_BOT_APP_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_APP_PRIVATE_KEY }}

@@ -1,0 +1,63 @@
+name: Release PR
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    secrets:
+      RELEASE_BOT_APP_PRIVATE_KEY:
+        required: true
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install_args: git-cliff yq
+          cache_key_prefix: mise-release-pr
+      - name: Prepare versions and changelogs
+        run: python3 .github/release.py prepare > "$RUNNER_TEMP/release-notes.md"
+      - name: Generate release App token
+        id: release-app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+      - name: Check the release PR author before opening the PR
+        if: steps.release-app.outputs.app-slug != vars.RELEASE_BOT_SLUG
+        run: |
+          echo 'Set RELEASE_BOT_SLUG to the slug of the configured release App.' >&2
+          exit 1
+      - name: Open or update the release PR
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+        with:
+          token: ${{ steps.release-app.outputs.token }}
+          branch: release/kits
+          base: main
+          title: 'chore(release): publish kit updates'
+          commit-message: 'chore(release): publish kit updates'
+          body-path: ${{ runner.temp }}/release-notes.md
+          sign-commits: true
+          delete-branch: true
+          add-paths: |
+            */*-mixin.yaml
+            */CHANGELOG.md

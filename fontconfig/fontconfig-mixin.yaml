@@ -1,0 +1,45 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: '3'
+kind: mixin
+
+displayName: Fontconfig
+description: Install Fontconfig tools and refresh the system font cache
+sourceUrl: https://github.com/lohn/sbx-kits
+version: '1.0.0'
+licenses:
+  - MIT
+
+requires:
+  - apt-get
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - deb.debian.org
+          - dhi.io
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -eu
+            # Browser kits may already have installed Fontconfig.
+            if ! command -v fc-cache >/dev/null 2>&1; then
+              apt-get update
+              apt-get install -y --no-install-recommends fontconfig
+            fi
+            fc-cache -f
+          user: '0'
+          env: [HTTP_PROXY, HTTPS_PROXY]
+          description: Install Fontconfig if needed and index fonts from all kits
+
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config:
+      content: |
+        ## Fontconfig
+
+        Use `fc-list` to list installed fonts and `fc-match "Family Name"` to check which font
+        Fontconfig selects. Check the returned family because it may be a fallback.

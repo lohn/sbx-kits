@@ -1,0 +1,36 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: '3'
+kind: mixin
+
+displayName: Noto Sans JP
+description: Install Noto Sans JP Regular and Bold for Japanese text
+sourceUrl: https://github.com/lohn/sbx-kits
+version: '${{ kit.args.version }}-0'
+licenses:
+  - OFL-1.1
+
+args:
+  version:
+    default: '2.004'
+    pattern: '^[0-9]+\.[0-9]+$'
+    description: Version embedded in the font files
+    buildArg: FONT_VERSION
+  checksum:
+    default: 'bf5b26feb83ee02533d4eb4a127bd90ed9d42bdd7ca7cb6e4030b2f21ef55cc5'
+    pattern: '^[a-f0-9]{64}$'
+    description: SHA-256 digest of the ZIP archive
+    buildArg: FONT_CHECKSUM
+
+provides:
+  - 'font-noto-sans-jp@${{ kit.args.version }}'
+
+capabilities:
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config:
+      content: |
+        ## Noto Sans JP
+
+        Use `Noto Sans JP` for Japanese text in Regular and Bold.
+        Fontconfig maps this name to `Noto Sans CJK JP`.
+        Font files are under `/usr/local/share/fonts/noto-sans-jp`.

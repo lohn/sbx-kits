@@ -1,0 +1,35 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: '3'
+kind: mixin
+
+displayName: IBM Plex Sans
+description: Install IBM Plex Sans TrueType fonts
+sourceUrl: https://github.com/lohn/sbx-kits
+version: '${{ kit.args.version }}-0'
+licenses:
+  - OFL-1.1
+
+args:
+  version:
+    default: '1.3.6'
+    pattern: '^[0-9]+\.[0-9]+\.[0-9]+$'
+    description: IBM Plex package version in the GitHub release tag
+    buildArg: FONT_VERSION
+  checksum:
+    default: 'a52bd405930040a6bfdb5c8aff67f1b7205538999986e2186d8f8895ca6a5de1'
+    pattern: '^[a-f0-9]{64}$'
+    description: SHA-256 digest of the ZIP archive
+    buildArg: FONT_CHECKSUM
+
+provides:
+  - 'font-ibm-plex-sans@${{ kit.args.version }}'
+
+capabilities:
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config:
+      content: |
+        ## IBM Plex Sans
+
+        Use `IBM Plex Sans` for proportional text. The kit includes upright and italic styles from Thin to Bold.
+        Font files are under `/usr/local/share/fonts/ibm-plex-sans`.

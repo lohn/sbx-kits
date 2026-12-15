@@ -1,0 +1,35 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: '3'
+kind: mixin
+
+displayName: Montserrat
+description: Install Montserrat OpenType fonts
+sourceUrl: https://github.com/lohn/sbx-kits
+version: '${{ kit.args.version }}-0'
+licenses:
+  - OFL-1.1
+
+args:
+  version:
+    default: '9.000'
+    pattern: '^[0-9]+\.[0-9]+$'
+    description: Version embedded in the font files
+    buildArg: FONT_VERSION
+  checksum:
+    default: 'c2499c2fed695bc1e7772b62a5cd1e87bf166dedbd438a0c1259dac22b49b338'
+    pattern: '^[a-f0-9]{64}$'
+    description: SHA-256 digest of the ZIP archive
+    buildArg: FONT_CHECKSUM
+
+provides:
+  - 'font-montserrat@${{ kit.args.version }}'
+
+capabilities:
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config:
+      content: |
+        ## Montserrat
+
+        Use `Montserrat` for upright and italic styles from Thin to Black.
+        Font files are under `/usr/local/share/fonts/montserrat`.

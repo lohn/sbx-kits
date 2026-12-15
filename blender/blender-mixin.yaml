@@ -1,0 +1,47 @@
+# syntax=docker/sandbox-kit:3
+
+schemaVersion: '3'
+kind: mixin
+
+displayName: Blender
+description: Run Blender 5.2 LTS in headless mode on Linux x64
+sourceUrl: https://github.com/lohn/sbx-kits
+version: '${{ kit.args.version }}-0'
+licenses:
+  - GPL-3.0-or-later
+
+args:
+  version:
+    default: '5.2.5'
+    pattern: '^5\.2\.[0-9]+$'
+    description: Blender 5.2 LTS release (5.2.x)
+    buildArg: BLENDER_VERSION
+
+provides:
+  - 'blender@${{ kit.args.version }}'
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - deb.debian.org
+          - dhi.io
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -eu
+            apt-get update
+            apt-get install -y --no-install-recommends \
+              libegl1 libgl1 libglx-mesa0 libsm6 libxfixes3 libxi6 \
+              libxkbcommon0 libxrender1 libxxf86vm1
+          user: '0'
+          description: Install the X11 and OpenGL libraries required by Blender
+        - command: |
+            cat >> /etc/sandbox-persistent.sh <<'EOF'
+            export BLENDER_USER_RESOURCES="${WORKSPACE_DIR}/.blender"
+            EOF
+          user: '0'
+          description: Store Blender settings and other user resources in .blender under the workspace root

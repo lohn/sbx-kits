@@ -1,0 +1,90 @@
+name: Renovate
+
+on:
+  schedule:
+    - cron: '8/15 * * * *'
+  workflow_dispatch:
+    inputs:
+      logLevel:
+        description: Renovate log level
+        type: choice
+        default: info
+        options:
+          - debug
+          - info
+          - warn
+          - error
+      dryRun:
+        description: Renovate dry-run mode
+        type: choice
+        default: disabled
+        options:
+          - disabled
+          - lookup
+          - extract
+          - full
+
+permissions:
+  contents: read
+
+concurrency:
+  group: renovate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  renovate:
+    name: Run Renovate
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up mise and install Renovate
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          cache_key_prefix: mise-renovate
+          install_args: node npm:renovate
+
+      - name: Generate GitHub App token
+        id: generate-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RENOVATE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_BOT_APP_PRIVATE_KEY }}
+          permission-administration: read
+          permission-checks: write
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-statuses: write
+          permission-vulnerability-alerts: read
+          permission-workflows: write
+
+      - name: Resolve GitHub App identity
+        id: app-identity
+        env:
+          GH_TOKEN: ${{ steps.generate-token.outputs.token }}
+          APP_SLUG: ${{ steps.generate-token.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          login="${APP_SLUG}[bot]"
+          id=$(gh api "/users/$login" --jq '.id')
+          {
+            echo "user-login=$login"
+            echo "git-author=$login <$id+$login@users.noreply.github.com>"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Run Renovate
+        env:
+          LOG_LEVEL: ${{ inputs.logLevel || 'info' }}
+          RENOVATE_DRY_RUN: ${{ inputs.dryRun == 'disabled' && 'null' || inputs.dryRun || 'null' }}
+          RENOVATE_PLATFORM: github
+          RENOVATE_REPOSITORIES: ${{ github.repository }}
+          RENOVATE_AUTODISCOVER: 'false'
+          RENOVATE_TOKEN: ${{ steps.generate-token.outputs.token }}
+          RENOVATE_USERNAME: ${{ steps.app-identity.outputs.user-login }}
+          RENOVATE_GIT_AUTHOR: ${{ steps.app-identity.outputs.git-author }}
+          RENOVATE_BINARY_SOURCE: global
+        run: mise exec -- renovate

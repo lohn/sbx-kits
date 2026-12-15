@@ -1,0 +1,35 @@
+# https://git-cliff.org/docs/configuration
+[changelog]
+body = """
+{% if version %}\
+    ## {{ version }}
+{% else %}\
+    ## Unreleased
+{% endif %}\
+{% for entry in commits | commit_groups(groups=commit_parsers_groups) %}
+    ### {{ entry.group | striptags | trim }}
+    {% for commit in entry.commits %}
+        - {% if commit.breaking %}**Breaking change** — {% endif %}\
+            {{ commit.message | upper_first }}\
+    {% endfor %}
+{% endfor %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = false
+protect_breaking_commits = true
+commit_parsers = [
+  { message = '^Merge (pull request|branch) ', skip = true },
+  { message = '^feat', group = 'Features' },
+  { message = '^fix', group = 'Fixes' },
+  { message = '^perf', group = 'Performance' },
+  { message = '^chore\(deps', group = 'Dependencies' },
+  { message = '.*', group = 'Other changes' },
+]
+sort_commits = 'oldest'
+
+[bump]
+features_always_bump_minor = true
+breaking_always_bump_major = true

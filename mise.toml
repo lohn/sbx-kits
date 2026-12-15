@@ -1,0 +1,65 @@
+min_version = '2026.12.6'
+
+[settings]
+lockfile = true
+minimum_release_age = '3d'
+
+[tools]
+dprint = '0.66.3'
+git-cliff = '2.14.2'
+jactionlint = '2.7.1'
+node = '26.15.0'
+'npm:renovate' = { version = '45.30.2', lazy = true, lazy_bins = [
+  'renovate',
+  'renovate-config-validator',
+], allow_builds = ['re2'], trust_policy_excludes = ['@yarnpkg/libzip@3.2.2'] }
+ruff = '0.17.7'
+shellcheck = '0.12.0'
+typos = '1.53.0'
+yq = '4.54.3'
+zizmor = '1.33.1'
+
+[tasks.check]
+description = 'Run all repository checks'
+depends = ['check:*']
+
+[tasks."check:dprint"]
+description = 'Check file formatting with dprint'
+run = 'dprint check'
+
+[tasks."check:jactionlint"]
+description = 'Lint GitHub Actions workflows with jactionlint'
+run = 'jactionlint'
+
+[tasks."check:release"]
+description = 'Test kit versioning and release selection in temporary Git repositories'
+run = 'python3 .github/test_release.py'
+
+[tasks."check:renovate"]
+description = 'Validate the Renovate configuration and check for required migrations'
+run = 'renovate-config-validator --strict'
+
+[tasks."check:shellcheck"]
+description = 'Lint tracked shell scripts with ShellCheck'
+run = "git ls-files -z '*.sh' | xargs -0 shellcheck"
+
+[tasks."check:zizmor"]
+# To include GitHub API checks, run `GH_TOKEN="$(gh auth token)" mise run check`.
+description = 'Audit GitHub Actions workflows for security issues with zizmor'
+run = 'zizmor --no-progress .'
+
+[tasks."check:typos"]
+description = 'Check spelling with typos'
+run = 'typos'
+
+[tasks.format]
+description = 'Run all formatters'
+depends = ['format:*']
+
+[tasks."format:dprint"]
+description = 'Format files with dprint'
+run = 'dprint fmt'
+
+[tasks."release:preview"]
+description = 'Preview the release PR for the current commit without writing files'
+run = 'python3 .github/release.py preview'

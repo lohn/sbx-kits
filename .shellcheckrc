@@ -1,0 +1,3 @@
+# source で読み込む script も、読み込む側の script の場所を基準に辿ってチェックする
+source-path=SCRIPTDIR
+external-sources=true

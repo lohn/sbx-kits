@@ -1,0 +1,53 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: '3'
+kind: mixin
+
+displayName: Claude Code Setup
+description: Keep Claude Code prompt history on the host for each sandbox and update the CLI and plugin marketplaces
+sourceUrl: https://github.com/lohn/sbx-kits
+version: '1.0.0'
+licenses:
+  - MIT
+
+requires:
+  - claude
+
+capabilities:
+  - type: com.docker.sandbox/host-mount@1
+    config:
+      path: /home/agent/claude-history-jsonl
+      mode: '0700'
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - user: agent
+          command: |
+            set -eu
+            sandbox=${SANDBOX_NAME:?Missing sandbox name}
+            if [ "$sandbox" = . ] || [ "$sandbox" = .. ] || [ "$sandbox" != "${sandbox##*/}" ]; then
+              echo "Invalid sandbox name for prompt history" >&2
+              exit 1
+            fi
+
+            directory="/home/agent/claude-history-jsonl/$sandbox"
+            target="$directory/history.jsonl"
+            link="$HOME/.claude/history.jsonl"
+            umask 077
+            mkdir -p "$directory" "$HOME/.claude"
+            touch "$target"
+            # Accept a retry only if the existing link points to this sandbox's history.
+            if [ ! -L "$link" ] || [ "$(readlink "$link")" != "$target" ]; then
+              ln -sT "$target" "$link"
+            fi
+          description: Link Claude prompt history to this sandbox's host-shared directory
+          env:
+            - SANDBOX_NAME
+
+        - user: agent
+          command: claude update
+          description: Update the Claude Code CLI
+
+        - user: agent
+          command: claude plugins marketplace update
+          description: Refresh all configured plugin marketplaces

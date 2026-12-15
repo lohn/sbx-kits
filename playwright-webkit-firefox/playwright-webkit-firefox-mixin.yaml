@@ -1,0 +1,38 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: '3'
+kind: mixin
+
+displayName: Playwright WebKit and Firefox
+description: Install system dependencies for Playwright WebKit and Firefox. Download the browsers on demand.
+sourceUrl: https://github.com/lohn/sbx-kits
+version: '1.0.0'
+licenses:
+  - MIT
+
+requires:
+  - playwright
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - deb.debian.org
+          - dhi.io
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -eu
+            playwright install-deps webkit firefox
+            ldconfig -X
+            rm -rf /var/lib/apt/lists/*
+          user: '0'
+          env: [HTTP_PROXY, HTTPS_PROXY]
+          description: Install native libraries for WebKit and Firefox and refresh the dynamic linker cache
+
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config:
+      contentFile: ./playwright-context.md
