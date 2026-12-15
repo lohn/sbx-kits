@@ -1,9 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
-  "mise": {
-    "minimumReleaseAge": "3 days"
-  },
+  "automerge": true,
+  "automergeStrategy": "squash",
+  "minimumReleaseAge": "3 days",
   "dockerfile": {
     // Kit descriptors start with a BuildKit syntax directive.
     "managerFilePatterns": ["**/*-mixin.yaml"]
@@ -13,6 +13,13 @@
       "matchManagers": ["mise"],
       "matchPackageNames": ["jdx/jactionlint"],
       "extractVersion": "^v(?<version>.+)$"
+    },
+    {
+      // Match the tag literally so Renovate checks its age before pinning the digest.
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["debian"],
+      "matchCurrentValue": "trixie-slim",
+      "versioning": "exact"
     },
     {
       "matchPackageNames": ["docker/sandbox-kit"],
@@ -37,8 +44,7 @@
       "managerFilePatterns": ["blender/blender-mixin.yaml"],
       "matchStrings": ["version:\\s+default: '(?<currentValue>5\\.2\\.\\d+)'"],
       "depNameTemplate": "blender",
-      "datasourceTemplate": "custom.blender",
-      "extractVersionTemplate": "^blender-(?<version>5\\.2\\.\\d+)-linux-x64\\.tar\\.xz$"
+      "datasourceTemplate": "custom.blender"
     },
     {
       "customType": "regex",
@@ -65,8 +71,13 @@
   ],
   "customDatasources": {
     "blender": {
-      "format": "html",
-      "defaultRegistryUrlTemplate": "https://download.blender.org/release/Blender5.2/"
+      // Read the timestamp next to each archive link for minimumReleaseAge.
+      "format": "plain",
+      "defaultRegistryUrlTemplate": "https://download.blender.org/release/Blender5.2/",
+      "transformTemplates": [
+        "releases.$match(version, /blender-(5\\.2\\.\\d+)-linux-x64\\.tar\\.xz<\\/a>\\s+(\\S+ \\d{2}:\\d{2})/)",
+        "{ 'releases': [ $.{ 'version': groups[0], 'releaseTimestamp': $fromMillis($toMillis(groups[1], '[D01]-[MNn,3-3]-[Y0001] [H01]:[m01]')) } ] }"
+      ]
     },
     "ibm-plex": {
       "defaultRegistryUrlTemplate": "https://api.github.com/repos/IBM/plex/releases?per_page=100",
