@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -79,10 +80,22 @@ def next_version(name, strategy, current, previous, context):
     return f"{upstream}-0"
 
 
+def release_message(tags):
+    """Use the PR title as the squash subject and list overflow in the body."""
+    title = "chore(release): " + ", ".join(tags)
+    if len(title) <= 70:
+        return title, ""
+    count = len(tags)
+    noun = "kit" if count == 1 else "kits"
+    body = "\n".join(f"- {tag}" for tag in tags)
+    return f"chore(release): publish {count} {noun}", body
+
+
 def prepare(write):
     """Use the kit tag as a boundary even when many tags share one commit."""
     changes = {}
     notes = []
+    tags = []
     for name, strategy, descriptor, current in kits():
         log = Path(name, "CHANGELOG.md")
         history = log.read_text() if log.exists() else ""
@@ -142,10 +155,17 @@ def prepare(write):
             raise ValueError(f"Expected one version field in {descriptor}")
         changes[descriptor] = updated
         changes[log] = (entry + "\n\n" + history).rstrip() + "\n"
-        notes.append(entry.replace(f"## {version}", f"## {name}@{version}", 1))
+        tag = f"{name}@{version}"
+        tags.append(tag)
+        notes.append(entry.replace(f"## {version}", f"## {tag}", 1))
     if write:
         for path, content in changes.items():
             path.write_text(content)
+        if tags and "GITHUB_OUTPUT" in os.environ:
+            title, body = release_message(tags)
+            with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+                print(f"title={title}", file=output)
+                print(f"commit-body<<EOF\n{body}\nEOF", file=output)
     print("\n\n".join(notes) or "No kit changes to release.")
 
 

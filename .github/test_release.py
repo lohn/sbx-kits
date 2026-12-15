@@ -19,6 +19,8 @@ class ReleaseTest(unittest.TestCase):
         self.repo = Path(tmp.name)
         self.env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
         self.git("init", "-q", "-b", "main")
+        self.output = self.repo / ".git" / "step-output"
+        self.env["GITHUB_OUTPUT"] = str(self.output)
         self.git("config", "user.name", "Release test")
         self.git("config", "user.email", "release@example.invalid")
         self.git("config", "commit.gpgsign", "false")
@@ -51,6 +53,7 @@ class ReleaseTest(unittest.TestCase):
         self.git("commit", "-qm", message)
 
     def release(self, command):
+        self.output.write_text("")
         result = subprocess.run(
             [sys.executable, ROOT / ".github/release.py", command],
             cwd=self.repo,
@@ -64,7 +67,10 @@ class ReleaseTest(unittest.TestCase):
 
     def merge(self):
         self.release("prepare")
-        self.commit("chore(release): publish kit updates")
+        title, body = self.output.read_text().split("\ncommit-body<<EOF\n")
+        self.commit(
+            title.removeprefix("title=") + "\n\n" + body.removesuffix("\nEOF\n")
+        )
         return {
             row["kit"]: row["version"] for row in json.loads(self.release("matrix"))
         }
@@ -90,6 +96,7 @@ class ReleaseTest(unittest.TestCase):
             },
         )
         self.release("prepare")
+        self.assertEqual(self.output.read_text(), "")
         self.assertFalse(self.git("status", "--porcelain"))
         self.publish(versions)
         self.change("fontconfig", "docs: edit usage", "README.md")
@@ -100,6 +107,29 @@ class ReleaseTest(unittest.TestCase):
         self.add_kit("another-kit")
         self.change("fontconfig", "fix: update setup")
         self.assertEqual(self.merge(), {"another-kit": "1.0.0", "fontconfig": "1.0.1"})
+
+    def test_squash_message_at_title_limit(self):
+        self.publish(self.merge())
+        self.add_kit("claude-setup")
+        self.add_kit("codex-setup")
+        self.change("blender", "feat: add setup kits and update Blender")
+        self.publish(self.merge())
+        title = "chore(release): blender@5.2.5-1, claude-setup@1.0.0, codex-setup@1.0.0"
+        self.assertEqual(len(title), 70)
+        self.assertEqual(self.git("log", "-1", "--format=%B"), title)
+
+        for kit in ("claude-setup", "codex-setup", "fontconfig"):
+            self.change(kit, f"fix({kit}): adjust permissions")
+        self.merge()
+        tags = ["claude-setup@1.0.1", "codex-setup@1.0.1", "fontconfig@1.0.1"]
+        self.assertEqual(len("chore(release): " + ", ".join(tags)), 71)
+        self.assertEqual(
+            self.git("log", "-1", "--format=%B"),
+            "chore(release): publish 3 kits\n\n"
+            "- claude-setup@1.0.1\n"
+            "- codex-setup@1.0.1\n"
+            "- fontconfig@1.0.1",
+        )
 
     def test_independent_versions_and_history(self):
         self.publish(self.merge())

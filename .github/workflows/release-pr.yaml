@@ -33,6 +33,7 @@ jobs:
           install_args: git-cliff yq
           cache_key_prefix: mise-release-pr
       - name: Prepare versions and changelogs
+        id: prepare
         run: python3 .github/release.py prepare > "$RUNNER_TEMP/release-notes.md"
       - name: Generate release App token
         id: release-app
@@ -48,16 +49,40 @@ jobs:
           echo 'Set RELEASE_BOT_SLUG to the slug of the configured release App.' >&2
           exit 1
       - name: Open or update the release PR
+        id: pr
         uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ steps.release-app.outputs.token }}
           branch: release/kits
           base: main
-          title: 'chore(release): publish kit updates'
-          commit-message: 'chore(release): publish kit updates'
+          title: ${{ steps.prepare.outputs.title }}
+          commit-message: ${{ steps.prepare.outputs.title }}
           body-path: ${{ runner.temp }}/release-notes.md
           sign-commits: true
           delete-branch: true
           add-paths: |
             */*-mixin.yaml
             */CHANGELOG.md
+      - name: Enable squash auto-merge
+        if: steps.pr.outputs.pull-request-number && steps.prepare.outputs.title
+        env:
+          GH_TOKEN: ${{ steps.release-app.outputs.token }}
+          PR_NUMBER: ${{ steps.pr.outputs.pull-request-number }}
+          HEAD_SHA: ${{ steps.pr.outputs.pull-request-head-sha }}
+          BOT_LOGIN: ${{ vars.RELEASE_BOT_SLUG }}[bot]
+          TITLE: ${{ steps.prepare.outputs.title }}
+          COMMIT_BODY: ${{ steps.prepare.outputs.commit-body }}
+        run: |
+          pr=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER")
+          jq -e '.user.login == env.BOT_LOGIN and .head.sha == env.HEAD_SHA' <<<"$pr" >/dev/null
+
+          # An update can leave the previous squash message queued.
+          if jq -e '.auto_merge != null' <<<"$pr" >/dev/null; then
+            if jq -e '.auto_merge | .merge_method == "squash" and
+              .commit_title == env.TITLE and (.commit_message // "") == env.COMMIT_BODY' <<<"$pr" >/dev/null; then
+              exit 0
+            fi
+            gh pr merge "$PR_NUMBER" --disable-auto
+          fi
+          gh pr merge "$PR_NUMBER" --auto --squash --match-head-commit "$HEAD_SHA" \
+            --subject "$TITLE" --body "$COMMIT_BODY"
