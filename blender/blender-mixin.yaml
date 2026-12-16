@@ -16,6 +16,11 @@ args:
     pattern: '^5\.2\.[0-9]+$'
     description: Blender 5.2 LTS release (5.2.x)
     buildArg: BLENDER_VERSION
+  checksum:
+    default: '6a93f1316ea794dec3027129fbc05f48b368184be25a8f993dd0301a6020a204'
+    pattern: '^[a-f0-9]{64}$'
+    description: SHA-256 digest of the Linux x64 archive
+    buildArg: BLENDER_CHECKSUM
 
 provides:
   - 'blender@${{ kit.args.version }}'

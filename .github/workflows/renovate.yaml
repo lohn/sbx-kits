@@ -45,7 +45,7 @@ jobs:
         uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
         with:
           cache_key_prefix: mise-renovate
-          install_args: node npm:renovate
+          install_args: node npm:renovate yq
 
       - name: Generate GitHub App token
         id: generate-token
@@ -87,4 +87,5 @@ jobs:
           RENOVATE_USERNAME: ${{ steps.app-identity.outputs.user-login }}
           RENOVATE_GIT_AUTHOR: ${{ steps.app-identity.outputs.git-author }}
           RENOVATE_BINARY_SOURCE: global
+          RENOVATE_ALLOWED_COMMANDS: '^bash blender/update-blender-checksum\.sh$'
         run: mise exec -- renovate

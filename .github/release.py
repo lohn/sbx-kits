@@ -124,7 +124,12 @@ def prepare(write):
             "--use-branch-tags",
             "--unreleased",
         ]
-        for path in ("README.md", "CHANGELOG.md", "release.toml"):
+        for path in (
+            "README.md",
+            "CHANGELOG.md",
+            "release.toml",
+            f"update-{name}-checksum.sh",
+        ):
             args.extend(["--exclude-path", f"{name}/{path}"])
         if previous:
             args.append(f"{tag}..HEAD")

@@ -100,6 +100,9 @@ class ReleaseTest(unittest.TestCase):
         self.assertFalse(self.git("status", "--porcelain"))
         self.publish(versions)
         self.change("fontconfig", "docs: edit usage", "README.md")
+        self.change(
+            "blender", "chore: update checksum helper", "update-blender-checksum.sh"
+        )
         self.assertEqual(self.release("preview"), "No kit changes to release.")
 
     def test_new_kit_and_multi_kit_commit(self):

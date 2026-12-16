@@ -79,12 +79,17 @@ upstream version. Keep it quoted to preserve digits such as the zeros in
 `2.004` and `9.000`. The release PR sets the kit revision. Keep the
 `provides` entry at the upstream version alone.
 
-Blender updates stay on the 5.2 LTS series. The Dockerfile checks the
-Linux x64 archive against Blender's published SHA-256 checksum.
+Update `args.checksum.default` in the same change. Use the SHA-256 of the
+exact archive that the Dockerfile downloads, written as 64 lowercase
+hexadecimal digits.
 
-For a font, update `args.checksum.default` in the same change. Use the
-SHA-256 of the exact ZIP that the Dockerfile downloads, written as 64
-lowercase hexadecimal digits.
+Keep Blender on the [5.2 LTS series](https://download.blender.org/release/Blender5.2/).
+After editing the version, run the same command as Renovate to copy the
+Linux x64 checksum from Blender's published `.sha256` file.
+
+```sh
+mise exec -- bash blender/update-blender-checksum.sh
+```
 
 | Font                | Version and archive                                                                             |
 | ------------------- | ----------------------------------------------------------------------------------------------- |
@@ -131,8 +136,8 @@ versioning-strategy = 'upstream-revision'
 The first release uses the version in the kit descriptor. After that,
 [git-cliff](cliff.toml) reads commits since the kit's last Git tag.
 Changed paths determine which kits are affected, so one commit can update
-several kits. Changes to a kit's `README.md`, `CHANGELOG.md`, or `release.toml`
-alone do not trigger a release.
+several kits. Changes limited to `README.md`, `CHANGELOG.md`, `release.toml`,
+or `update-<kit>-checksum.sh` do not trigger a release.
 
 For an existing kit, leave the top-level `version` and `CHANGELOG.md` to
 the release workflow. Once your change lands on `main`, a single release

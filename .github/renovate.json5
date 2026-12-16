@@ -22,16 +22,18 @@
       "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
-      // Match the tag literally so Renovate checks its age before pinning the digest.
-      "matchDatasources": ["docker"],
-      "matchPackageNames": ["debian"],
-      "matchCurrentValue": "trixie-slim",
-      "versioning": "exact"
-    },
-    {
       "matchPackageNames": ["docker/sandbox-kit"],
       // A new frontend major also requires a kit schema review.
       "allowedVersions": "/^3$/"
+    },
+    {
+      "matchDatasources": ["custom.blender"],
+      // Let Renovate check for checksum update failures before merging.
+      "platformAutomerge": false,
+      "postUpgradeTasks": {
+        "commands": ["bash blender/update-blender-checksum.sh"],
+        "fileFilters": ["blender/blender-mixin.yaml"]
+      }
     },
     {
       "matchDatasources": ["custom.noto-sans"],
