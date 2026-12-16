@@ -29,8 +29,17 @@ blender --background --factory-startup --python-expr 'import bpy; print(bpy.app.
 To render frame 1 of an existing project, run
 `blender --background scene.blend --render-frame 1`.
 
-The kit sets `BLENDER_USER_RESOURCES` to `$WORKSPACE_DIR/.blender`. Add
-`.blender/` to your project's `.gitignore` to keep local settings out of Git.
+## User resources
+
+The kit mounts a host directory at `/home/agent/blender` and sets
+[`BLENDER_USER_RESOURCES`](https://docs.blender.org/manual/en/5.2/advanced/blender_directory_layout.html)
+to `/home/agent/blender/$SANDBOX_NAME/5.2`. The last directory comes from
+Blender's major and minor version numbers. Patch updates and sandboxes
+recreated with the same name reuse your preferences, presets and extensions.
+
+Sandboxes using this kit share the mount and can access each other's directories.
+
+## License
 
 Blender is distributed under GPL-3.0-or-later. See
 `/opt/blender/license/license.md` for bundled component notices.

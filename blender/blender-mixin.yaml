@@ -26,6 +26,11 @@ provides:
   - 'blender@${{ kit.args.version }}'
 
 capabilities:
+  - type: com.docker.sandbox/host-mount@1
+    config:
+      path: /home/agent/blender
+      mode: '0700'
+
   - type: com.docker.sandbox/network-policy@1
     config:
       install:
@@ -44,9 +49,22 @@ capabilities:
               libxkbcommon0 libxrender1 libxxf86vm1
           user: '0'
           description: Install the X11 and OpenGL libraries required by Blender
-        - command: |
-            cat >> /etc/sandbox-persistent.sh <<'EOF'
-            export BLENDER_USER_RESOURCES="${WORKSPACE_DIR}/.blender"
-            EOF
-          user: '0'
-          description: Store Blender settings and other user resources in .blender under the workspace root
+
+        - user: agent
+          command: |
+            set -eu
+            sandbox=${SANDBOX_NAME:?Missing sandbox name}
+            case "$sandbox" in
+              . | .. | */* | *"'"*)
+                echo "Invalid sandbox name for Blender user resources" >&2
+                exit 1
+                ;;
+            esac
+
+            version='${{ kit.args.version }}'
+            resources="/home/agent/blender/$sandbox/${version%.*}"
+            umask 077
+            mkdir -p "$resources"
+            printf "export BLENDER_USER_RESOURCES='%s'\n" "$resources" >> /etc/sandbox-persistent.sh
+          env: [SANDBOX_NAME]
+          description: Persist Blender user resources on the host by sandbox name and Blender release series

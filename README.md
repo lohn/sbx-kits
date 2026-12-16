@@ -13,7 +13,7 @@ Select a kit for its prerequisites, image tag, and usage examples.
 
 | Kit                                                     | What it adds                                                                                   |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| [blender](blender/)                                     | Blender 5.2 LTS for headless rendering and Python scripting.                                   |
+| [blender](blender/)                                     | Blender 5.2 LTS for headless rendering and scripting, with user settings stored on the host.   |
 | [claude-setup](claude-setup/)                           | Host storage for Claude Code prompt history, plus CLI and plugin marketplace updates.          |
 | [codex-setup](codex-setup/)                             | Host storage for Codex prompt history, plus CLI and Git plugin marketplace updates.            |
 | [font-ibm-plex-mono](font-ibm-plex-mono/)               | IBM Plex Mono from Thin to Bold, with italics.                                                 |
