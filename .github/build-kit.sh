@@ -7,6 +7,7 @@ layout=$3
 descriptor="$kit/$kit-mixin.yaml"
 platforms=linux/amd64,linux/arm64
 version=$(yq -r '.version' "$descriptor")
+source_url=$(yq -er '.sourceUrl' "$descriptor")
 
 if [[ $kit == blender ]]; then
   platforms=linux/amd64
@@ -30,6 +31,7 @@ if [[ $version == *-* ]]; then
 fi
 
 docker buildx build --platform "$platforms" "${tags[@]}" \
+  --annotation "index:org.opencontainers.image.documentation=$source_url/blob/$kit@$version/$kit/README.md" \
   --provenance=mode=max --sbom=true \
   --output "type=oci,tar=false,dest=$layout" \
   -f "$descriptor" "$kit"
