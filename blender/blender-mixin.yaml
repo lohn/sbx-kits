@@ -4,7 +4,7 @@ schemaVersion: '3'
 kind: mixin
 
 displayName: Blender
-description: Run Blender 5.2 LTS in headless mode on Linux x64
+description: Run Blender 5.2 LTS headlessly on Linux amd64 and keep user settings on the host
 sourceUrl: https://github.com/lohn/sbx-kits
 version: '${{ kit.args.version }}-0'
 licenses:

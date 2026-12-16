@@ -3,7 +3,7 @@ schemaVersion: '3'
 kind: mixin
 
 displayName: Playwright WebKit and Firefox
-description: Install system dependencies for Playwright WebKit and Firefox. Download the browsers on demand.
+description: Install Linux libraries for Playwright WebKit and Firefox. Download the browsers separately.
 sourceUrl: https://github.com/lohn/sbx-kits
 version: '1.0.0'
 licenses:

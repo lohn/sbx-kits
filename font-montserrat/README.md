@@ -1,5 +1,8 @@
 # Montserrat
 
+[![Docker Image Version](https://img.shields.io/docker/v/lohn/sbx-kit-font-montserrat)](https://hub.docker.com/r/lohn/sbx-kit-font-montserrat)
+[![Docker Image Size](https://img.shields.io/docker/image-size/lohn/sbx-kit-font-montserrat)](https://hub.docker.com/r/lohn/sbx-kit-font-montserrat)
+
 The kit includes 18 OpenType files covering nine weights from Thin to Black,
 each with an upright and an italic style.
 
@@ -10,12 +13,12 @@ Add these images to the existing `kits` list in `sbxenv.yaml`. Include
 
 ```yaml
 kits:
-  - ghcr.io/lohn/sbx-kit-font-montserrat:9.000
-  - ghcr.io/lohn/sbx-kit-fontconfig:1.0.0
+  - docker.io/lohn/sbx-kit-font-montserrat:9.000
+  - docker.io/lohn/sbx-kit-fontconfig:1.0.1
 ```
 
 To [pin this kit revision](../README.md#choosing-a-tag), use
-`ghcr.io/lohn/sbx-kit-font-montserrat:9.000-0`.
+`docker.io/lohn/sbx-kit-font-montserrat:9.000-1`.
 
 ## Use the font
 

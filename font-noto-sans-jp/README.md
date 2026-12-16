@@ -1,5 +1,8 @@
 # Noto Sans JP
 
+[![Docker Image Version](https://img.shields.io/docker/v/lohn/sbx-kit-font-noto-sans-jp)](https://hub.docker.com/r/lohn/sbx-kit-font-noto-sans-jp)
+[![Docker Image Size](https://img.shields.io/docker/image-size/lohn/sbx-kit-font-noto-sans-jp)](https://hub.docker.com/r/lohn/sbx-kit-font-noto-sans-jp)
+
 Use `Noto Sans JP` for Japanese text in Regular and Bold. Fontconfig
 maps that name to `Noto Sans CJK JP`, the family name in the
 [upstream OpenType files](https://github.com/notofonts/noto-cjk/releases/tag/Sans2.004).
@@ -11,12 +14,12 @@ Add these images to the existing `kits` list in `sbxenv.yaml`. Include
 
 ```yaml
 kits:
-  - ghcr.io/lohn/sbx-kit-font-noto-sans-jp:2.004
-  - ghcr.io/lohn/sbx-kit-fontconfig:1.0.0
+  - docker.io/lohn/sbx-kit-font-noto-sans-jp:2.004
+  - docker.io/lohn/sbx-kit-fontconfig:1.0.1
 ```
 
 To [pin this kit revision](../README.md#choosing-a-tag), use
-`ghcr.io/lohn/sbx-kit-font-noto-sans-jp:2.004-0`.
+`docker.io/lohn/sbx-kit-font-noto-sans-jp:2.004-1`.
 
 ## Use the font
 

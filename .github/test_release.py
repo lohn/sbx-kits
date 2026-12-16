@@ -1,4 +1,4 @@
-"""Test release planning and image publication without publishing to GitHub."""
+"""Exercise release planning and publication without contacting a registry."""
 
 import json
 import os
@@ -8,6 +8,10 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError
+
+import dockerhub
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -161,6 +165,58 @@ class ReleaseTest(unittest.TestCase):
         self.assertEqual(self.merge(), {"fontconfig": "2.0.0"})
 
 
+class DockerHubTest(unittest.TestCase):
+    def test_kit_overviews(self):
+        for path in ROOT.glob("*/*-mixin.yaml"):
+            kit = path.parent.name
+            with self.subTest(kit=kit):
+                fields = dockerhub.metadata(path)
+                self.assertTrue(fields["description"])
+                readme = fields["full_description"]
+                self.assertIn(f"docker.io/lohn/sbx-kit-{kit}:", readme)
+                self.assertIn(
+                    "[View lohn/sbx-kits on GitHub](https://github.com/lohn/sbx-kits)",
+                    readme,
+                )
+                self.assertNotIn("](../", readme)
+
+    @patch("dockerhub.request")
+    def test_prepare_never_publishes_metadata(self, request):
+        args = ("example", "token", "test")
+        request.return_value = {"is_private": False}
+        dockerhub.prepare(*args)
+        request.assert_called_once_with(
+            "GET", "namespaces/example/repositories/sbx-kit-test", "token"
+        )
+        request.side_effect = [HTTPError("", 404, "missing", {}, None), {}]
+        dockerhub.prepare(*args)
+        request.assert_called_with(
+            "POST",
+            "namespaces/example/repositories",
+            "token",
+            {"namespace": "example", "name": "sbx-kit-test", "is_private": False},
+        )
+        request.side_effect = HTTPError("", 403, "denied", {}, None)
+        with self.assertRaises(HTTPError):
+            dockerhub.prepare(*args)
+
+    @patch("dockerhub.request")
+    def test_sync_only_updates_changed_public_repositories(self, request):
+        fields = {"description": "Test", "full_description": "# Test"}
+        args = ("example", "token", "test", fields)
+        request.return_value = {"is_private": True}
+        with self.assertRaises(ValueError):
+            dockerhub.sync(*args)
+        request.return_value = {"is_private": False, **fields}
+        dockerhub.sync(*args)
+        self.assertEqual(request.call_count, 2)
+        request.return_value["full_description"] = "Old"
+        dockerhub.sync(*args)
+        request.assert_called_with(
+            "PATCH", "repositories/example/sbx-kit-test", "token", fields
+        )
+
+
 class PublishKitTest(unittest.TestCase):
     def test_tag_lookup_errors(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -179,7 +235,7 @@ case "$1" in
 esac
 """)
             skopeo.chmod(0o755)
-            image = "ghcr.io/example/sbx-kit-fontconfig"
+            image = "docker.io/example/sbx-kit-fontconfig"
             for error, missing in [
                 (
                     'level=fatal msg="Error listing repository tags: fetching tags list: name unknown"',
@@ -189,7 +245,7 @@ esac
                 ("NAME_UNKNOWN", True),
                 ("fetching tags list: name unknown: name unknown", True),
                 ("fetching tags list: unauthorized", False),
-                ("dial tcp: lookup ghcr.io: no such host", False),
+                ("dial tcp: lookup docker.io: no such host", False),
             ]:
                 with self.subTest(error=error):
                     result = subprocess.run(

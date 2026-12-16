@@ -1,5 +1,8 @@
 # Blender
 
+[![Docker Image Version](https://img.shields.io/docker/v/lohn/sbx-kit-blender)](https://hub.docker.com/r/lohn/sbx-kit-blender)
+[![Docker Image Size](https://img.shields.io/docker/image-size/lohn/sbx-kit-blender)](https://hub.docker.com/r/lohn/sbx-kit-blender)
+
 Run Blender 5.2 LTS in background mode for rendering and Python scripting.
 The kit supports **Linux x86-64 only**.
 
@@ -9,11 +12,11 @@ Add this image to the existing `kits` list in your project's `sbxenv.yaml`.
 
 ```yaml
 kits:
-  - ghcr.io/lohn/sbx-kit-blender:5.2.5
+  - docker.io/lohn/sbx-kit-blender:5.2.5
 ```
 
 To [pin this kit revision](../README.md#choosing-a-tag), use
-`ghcr.io/lohn/sbx-kit-blender:5.2.5-0`.
+`docker.io/lohn/sbx-kit-blender:5.2.5-1`.
 
 The image includes Blender in `/opt/blender`. Sandbox creation installs the
 required X11 and OpenGL libraries through APT.

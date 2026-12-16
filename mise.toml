@@ -32,8 +32,8 @@ description = 'Lint GitHub Actions workflows with jactionlint'
 run = 'jactionlint'
 
 [tasks."check:release"]
-description = 'Test kit versioning and release selection in temporary Git repositories'
-run = 'python3 .github/test_release.py'
+description = 'Test kit versioning, image publication, and Docker Hub metadata'
+run = 'python3 -B .github/test_release.py'
 
 [tasks."check:renovate"]
 description = 'Validate the Renovate configuration and check for required migrations'

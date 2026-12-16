@@ -3,7 +3,7 @@ schemaVersion: '3'
 kind: mixin
 
 displayName: Codex Setup
-description: Keep Codex prompt history on the host for each sandbox and update the CLI and plugin marketplaces
+description: Save Codex prompt history per sandbox on the host and update the CLI and Git plugin marketplaces
 sourceUrl: https://github.com/lohn/sbx-kits
 version: '1.0.0'
 licenses:

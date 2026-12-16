@@ -26,7 +26,7 @@ Select a kit for its prerequisites, image tag, and usage examples.
 
 ## Use a published kit
 
-Add the GitHub Container Registry (GHCR) images to the existing `kits` list
+Add the Docker Hub images to the existing `kits` list
 in your project's `sbxenv.yaml`. Keep the workload entry. If you combine
 several font kits, include [Fontconfig](fontconfig/) only once.
 
@@ -39,8 +39,8 @@ agent: shell
 workspace: .
 kits:
   - docker.io/sbx/shell:1.1.0
-  - ghcr.io/lohn/sbx-kit-font-noto-sans-jp:2.004
-  - ghcr.io/lohn/sbx-kit-fontconfig:1.0.0
+  - docker.io/lohn/sbx-kit-font-noto-sans-jp:2.004
+  - docker.io/lohn/sbx-kit-fontconfig:1.0.1
 ```
 
 After creating the sandbox, run `fc-match "Noto Sans JP"` inside it.
@@ -52,22 +52,22 @@ indicate that Fontconfig selected a fallback.
 For Blender and fonts, use the upstream version to follow kit fixes or
 append a revision number to pin a specific build.
 
-| Example tag                            | What you get                               |
-| -------------------------------------- | ------------------------------------------ |
-| `ghcr.io/lohn/sbx-kit-blender:5.2.5`   | The latest kit revision for Blender 5.2.5. |
-| `ghcr.io/lohn/sbx-kit-blender:5.2.5-0` | The first kit revision for Blender 5.2.5.  |
-| `ghcr.io/lohn/sbx-kit-blender:5.2.5-1` | The second kit revision for Blender 5.2.5. |
+| Example tag                              | What you get                               |
+| ---------------------------------------- | ------------------------------------------ |
+| `docker.io/lohn/sbx-kit-blender:5.2.5`   | The latest kit revision for Blender 5.2.5. |
+| `docker.io/lohn/sbx-kit-blender:5.2.5-0` | The first kit revision for Blender 5.2.5.  |
+| `docker.io/lohn/sbx-kit-blender:5.2.5-1` | The second kit revision for Blender 5.2.5. |
 
 When `5.2.5-1` is published, `5.2.5` points to that build and `5.2.5-0`
 stays unchanged. To upgrade Blender itself, select a new version explicitly.
 
-The setup, Fontconfig, and Playwright kits use fixed tags such as `1.0.0`.
+The setup, Fontconfig, and Playwright kits use fixed tags such as `1.0.1`.
 These tags pin the setup instructions. The versions of tools and packages
 installed during sandbox creation can vary.
 
 To find the release notes for a fixed image tag, look for `<kit>@<version>`
 in [GitHub Releases](https://github.com/lohn/sbx-kits/releases). For example,
-`ghcr.io/lohn/sbx-kit-blender:5.2.5-0` corresponds to `blender@5.2.5-0`.
+`docker.io/lohn/sbx-kit-blender:5.2.5-1` corresponds to `blender@5.2.5-1`.
 
 ## Verify a published image
 
@@ -75,10 +75,15 @@ Use the [GitHub CLI](https://cli.github.com/) to check that the image was
 built by this repository's release workflow.
 
 ```sh
-gh attestation verify oci://ghcr.io/lohn/sbx-kit-blender:5.2.5-0 \
+gh attestation verify oci://docker.io/lohn/sbx-kit-blender:5.2.5-1 \
   --repo lohn/sbx-kits \
   --signer-workflow lohn/sbx-kits/.github/workflows/release.yaml
 ```
+
+The command fetches the signed attestation from GitHub. Add
+`--bundle-from-oci` to fetch it from Docker Hub instead. For images copied
+from GitHub Container Registry, the signed statement retains the original
+image name. The digest is the same on both registries.
 
 BuildKit generates SLSA provenance and an SPDX software bill of materials
 (SBOM) for each platform. The SBOM covers the image at build time.

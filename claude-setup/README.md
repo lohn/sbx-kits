@@ -1,5 +1,8 @@
 # Claude Code Setup
 
+[![Docker Image Version](https://img.shields.io/docker/v/lohn/sbx-kit-claude-setup)](https://hub.docker.com/r/lohn/sbx-kit-claude-setup)
+[![Docker Image Size](https://img.shields.io/docker/image-size/lohn/sbx-kit-claude-setup)](https://hub.docker.com/r/lohn/sbx-kit-claude-setup)
+
 Keep Claude Code prompt history on the host in a separate directory for each
 sandbox name. The kit also updates the CLI and refreshes configured
 plugin marketplaces when the sandbox is created.
@@ -11,7 +14,7 @@ the existing `kits` list in your project's `sbxenv.yaml`.
 
 ```yaml
 kits:
-  - ghcr.io/lohn/sbx-kit-claude-setup:1.0.0
+  - docker.io/lohn/sbx-kit-claude-setup:1.0.1
 ```
 
 The image tag pins the setup instructions. At sandbox creation, the `agent`

@@ -3,7 +3,7 @@ schemaVersion: '3'
 kind: mixin
 
 displayName: IBM Plex Sans
-description: Install IBM Plex Sans TrueType fonts
+description: Install IBM Plex Sans in eight weights from Thin to Bold, with matching italics
 sourceUrl: https://github.com/lohn/sbx-kits
 version: '${{ kit.args.version }}-0'
 licenses:

@@ -3,7 +3,7 @@ schemaVersion: '3'
 kind: mixin
 
 displayName: Noto Sans KR
-description: Install Noto Sans KR Regular and Bold for Korean text
+description: Install Noto Sans KR Regular and Bold in OpenType format for Korean text
 sourceUrl: https://github.com/lohn/sbx-kits
 version: '${{ kit.args.version }}-0'
 licenses:
