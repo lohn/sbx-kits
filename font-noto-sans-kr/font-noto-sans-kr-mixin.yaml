@@ -5,7 +5,7 @@ kind: mixin
 displayName: Noto Sans KR
 description: Install Noto Sans KR Regular and Bold in OpenType format for Korean text
 sourceUrl: https://github.com/lohn/sbx-kits
-version: '${{ kit.args.version }}-0'
+version: '${{ kit.args.version }}-1'
 licenses:
   - OFL-1.1
 

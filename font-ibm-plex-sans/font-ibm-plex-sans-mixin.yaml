@@ -5,7 +5,7 @@ kind: mixin
 displayName: IBM Plex Sans
 description: Install IBM Plex Sans in eight weights from Thin to Bold, with matching italics
 sourceUrl: https://github.com/lohn/sbx-kits
-version: '${{ kit.args.version }}-0'
+version: '${{ kit.args.version }}-1'
 licenses:
   - OFL-1.1
 
