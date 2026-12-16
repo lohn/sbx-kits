@@ -5,6 +5,13 @@
   "automergeStrategy": "squash",
   "prHourlyLimit": 0,
   "minimumReleaseAge": "3 days",
+  "logLevelRemap": [
+    {
+      // Renovate omits package names from these two timestamp warnings.
+      "matchMessage": "/^Some (release|upgrade)\\(s\\) did not have a releaseTimestamp, .*minimumReleaseAgeBehaviour=timestamp-optional, proceeding/",
+      "newLogLevel": "debug"
+    }
+  ],
   "dockerfile": {
     // Kit descriptors start with a BuildKit syntax directive.
     "managerFilePatterns": ["**/*-mixin.yaml"]
