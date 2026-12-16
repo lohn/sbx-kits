@@ -74,7 +74,7 @@ jobs:
       - name: Sign in to Docker Hardened Images
         if: hashFiles(format('{0}/*-mixin.dockerfile', matrix.kit)) != ''
         env:
-          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: printf '%s\n' "$DOCKERHUB_TOKEN" | docker login dhi.io -u "$DOCKERHUB_USERNAME" --password-stdin
       - name: Build the kit with provenance and an SBOM
