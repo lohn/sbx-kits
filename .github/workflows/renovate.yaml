@@ -87,5 +87,12 @@ jobs:
           RENOVATE_USERNAME: ${{ steps.app-identity.outputs.user-login }}
           RENOVATE_GIT_AUTHOR: ${{ steps.app-identity.outputs.git-author }}
           RENOVATE_BINARY_SOURCE: global
+          RENOVATE_HOST_RULES: >-
+            [{
+              "hostType": "docker",
+              "matchHost": "https://dhi.io",
+              "username": ${{ toJSON(secrets.DOCKERHUB_USERNAME) }},
+              "password": ${{ toJSON(secrets.DOCKERHUB_TOKEN) }}
+            }]
           RENOVATE_ALLOWED_COMMANDS: '^bash blender/update-blender-checksum\.sh$'
         run: mise exec -- renovate
