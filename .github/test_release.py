@@ -1,4 +1,4 @@
-"""Exercise the real git-cliff configuration in an isolated repository."""
+"""Test release planning and image publication without publishing to GitHub."""
 
 import json
 import os
@@ -159,6 +159,64 @@ class ReleaseTest(unittest.TestCase):
         self.publish(versions)
         self.change("fontconfig", "feat!: remove font alias")
         self.assertEqual(self.merge(), {"fontconfig": "2.0.0"})
+
+
+class PublishKitTest(unittest.TestCase):
+    def test_tag_lookup_errors(self):
+        with tempfile.TemporaryDirectory() as directory:
+            layout = Path(directory)
+            digest = "sha256:" + "a" * 64
+            (layout / "index.json").write_text(
+                json.dumps({"manifests": [{"digest": digest}]})
+            )
+            skopeo = layout / "skopeo"
+            skopeo.write_text("""#!/bin/sh
+case "$1" in
+  inspect) echo '{"annotations":{"org.opencontainers.image.version":"1.0.0"}}' ;;
+  list-tags) echo "$LOOKUP_ERROR" >&2; exit 1 ;;
+  copy) echo "$@" ;;
+  *) exit 2 ;;
+esac
+""")
+            skopeo.chmod(0o755)
+            image = "ghcr.io/example/sbx-kit-fontconfig"
+            for error, missing in [
+                (
+                    'level=fatal msg="Error listing repository tags: fetching tags list: name unknown"',
+                    True,
+                ),
+                ("repository name not known to registry", True),
+                ("NAME_UNKNOWN", True),
+                ("fetching tags list: name unknown: name unknown", True),
+                ("fetching tags list: unauthorized", False),
+                ("dial tcp: lookup ghcr.io: no such host", False),
+            ]:
+                with self.subTest(error=error):
+                    result = subprocess.run(
+                        [
+                            "bash",
+                            ROOT / ".github/publish-kit.sh",
+                            layout,
+                            image,
+                            "1.0.0",
+                        ],
+                        env={
+                            **os.environ,
+                            "PATH": f"{layout}:{os.environ['PATH']}",
+                            "LOOKUP_ERROR": error,
+                            "GITHUB_OUTPUT": str(layout / "output"),
+                        },
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    if missing:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertIn(f"docker://{image}@{digest}", result.stdout)
+                    else:
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertIn(error, result.stderr)
+                        self.assertEqual(result.stdout, "")
 
 
 if __name__ == "__main__":

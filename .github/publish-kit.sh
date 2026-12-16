@@ -27,7 +27,9 @@ fi
 # Only a missing repository is safe to treat as an empty tag list.
 if tags=$(skopeo list-tags "docker://$image" 2>&1); then
   tags=$(jq -r '.Tags[]?' <<<"$tags")
-elif [[ $tags == *'repository name not known to registry'* || $tags == *'NAME_UNKNOWN'* ]]; then
+elif [[ $tags == *'fetching tags list: name unknown'*
+  || $tags == *'repository name not known to registry'*
+  || $tags == *'NAME_UNKNOWN'* ]]; then
   tags=''
 else
   echo "$tags" >&2
