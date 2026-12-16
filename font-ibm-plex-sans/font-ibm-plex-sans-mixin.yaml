@@ -27,9 +27,13 @@ provides:
 capabilities:
   - type: com.docker.sandbox/agent-context@1
     optional: true
-    config:
+    config: &agent-context
       content: |
         ## IBM Plex Sans
 
         Use `IBM Plex Sans` for proportional text. The kit includes upright and italic styles from Thin to Bold.
         Font files are under `/usr/local/share/fonts/ibm-plex-sans`.
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config: *agent-context

@@ -37,9 +37,13 @@ capabilities:
 
   - type: com.docker.sandbox/agent-context@1
     optional: true
-    config:
+    config: &agent-context
       content: |
         ## Fontconfig
 
         Use `fc-list` to list installed fonts and `fc-match "Family Name"` to check which font
         Fontconfig selects. Check the returned family because it may be a fallback.
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config: *agent-context
