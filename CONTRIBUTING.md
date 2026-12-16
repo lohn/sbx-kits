@@ -11,8 +11,11 @@ such as `font-noto-sans-jp`. Add a [release strategy](#versioning) in
 `<kit>/release.toml` and set the initial `version` in the kit YAML.
 
 Keep the [kit list](README.md#kits) and the kit's README in sync with
-user-facing changes. Include prerequisites, a GHCR image example for
+user-facing changes. Include prerequisites, a Docker Hub image example for
 `sbxenv.yaml`, and a way to verify the result inside the sandbox.
+Each kit release updates the README and short description on Docker Hub.
+README-only changes appear there with the kit's next release.
+Keep the descriptor's `description` within 100 bytes.
 
 ## Commit messages
 
@@ -143,7 +146,7 @@ For an existing kit, leave the top-level `version` and `CHANGELOG.md` to
 the release workflow. Once your change lands on `main`, a single release
 PR collects version and changelog updates for all affected kits. When
 that PR merges, each kit gets its own Git tag, GitHub Release, and
-[GHCR image tags](README.md#choosing-a-tag).
+[Docker Hub image tags](README.md#choosing-a-tag).
 
 To see how your commits affect the next release, run `mise run release:preview`
 in a checkout with full history and tags. The preview reads commits up to

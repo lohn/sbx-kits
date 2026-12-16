@@ -37,6 +37,7 @@ jobs:
           echo "releases=$releases" >> "$GITHUB_OUTPUT"
 
   publish:
+    environment: release
     needs: plan
     strategy:
       fail-fast: false
@@ -50,13 +51,13 @@ jobs:
     timeout-minutes: 30
     permissions:
       contents: read
-      packages: write
       id-token: write
       attestations: write
     env:
       KIT: ${{ matrix.kit }}
       VERSION: ${{ matrix.version }}
       RELEASE_SHA: ${{ github.event.pull_request.merge_commit_sha }}
+      DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,21 +75,24 @@ jobs:
       - name: Sign in to Docker Hardened Images
         if: hashFiles(format('{0}/*-mixin.dockerfile', matrix.kit)) != ''
         env:
-          DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
           DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
         run: printf '%s\n' "$DOCKERHUB_TOKEN" | docker login dhi.io -u "$DOCKERHUB_USERNAME" --password-stdin
       - name: Build the kit with provenance and an SBOM
         id: build
         run: |
-          bash .github/build-kit.sh "$KIT" "ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/sbx-kit-$KIT" "$RUNNER_TEMP/kit"
+          bash .github/build-kit.sh "$KIT" "docker.io/$DOCKERHUB_USERNAME/sbx-kit-$KIT" "$RUNNER_TEMP/kit"
+      - name: Sign in and prepare the public Docker Hub repository
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          printf '%s\n' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+          python3 .github/dockerhub.py prepare "$KIT"
       - name: Upload the image index by digest
         id: upload
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           IMAGE: ${{ steps.build.outputs.image }}
-        run: |
-          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          bash .github/publish-kit.sh "$RUNNER_TEMP/kit" "$IMAGE" "$VERSION"
+        run: bash .github/publish-kit.sh "$RUNNER_TEMP/kit" "$IMAGE" "$VERSION"
       - name: Attest the image index with GitHub Artifact Attestations
         if: steps.upload.outputs.resume != 'true'
         uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
@@ -97,6 +101,22 @@ jobs:
           subject-digest: ${{ steps.upload.outputs.digest }}
           push-to-registry: true
           create-storage-record: false
+      - name: Verify the signed attestation on Docker Hub before tagging
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE: ${{ steps.build.outputs.image }}
+          DIGEST: ${{ steps.upload.outputs.digest }}
+        run: |
+          # Docker Hub can take a few seconds to list a new attestation.
+          for delay in 0 5 10 20 30; do
+            sleep "$delay"
+            if gh attestation verify "oci://$IMAGE@$DIGEST" --bundle-from-oci \
+              --repo "$GITHUB_REPOSITORY" --source-digest "$RELEASE_SHA" \
+              --signer-workflow "$GITHUB_REPOSITORY/.github/workflows/release.yaml"; then
+              exit 0
+            fi
+          done
+          exit 1
       - name: Generate release App token
         id: release-app
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -116,6 +136,10 @@ jobs:
           DIGEST: ${{ steps.upload.outputs.digest }}
           RESUME: ${{ steps.upload.outputs.resume }}
         run: bash .github/finish-release.sh
+      - name: Sync the released kit's description and README to Docker Hub
+        env:
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: python3 .github/dockerhub.py sync "$KIT"
 
   # Pick up changes that landed while a kit was waiting for its tag.
   refresh:

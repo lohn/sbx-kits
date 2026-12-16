@@ -1,5 +1,8 @@
 # Playwright WebKit and Firefox
 
+[![Docker Image Version](https://img.shields.io/docker/v/lohn/sbx-kit-playwright-webkit-firefox)](https://hub.docker.com/r/lohn/sbx-kit-playwright-webkit-firefox)
+[![Docker Image Size](https://img.shields.io/docker/image-size/lohn/sbx-kit-playwright-webkit-firefox)](https://hub.docker.com/r/lohn/sbx-kit-playwright-webkit-firefox)
+
 Add the Linux libraries that Playwright needs to launch WebKit and Firefox.
 
 ## Configuration
@@ -9,7 +12,7 @@ to the existing `kits` list in your project's `sbxenv.yaml`.
 
 ```yaml
 kits:
-  - ghcr.io/lohn/sbx-kit-playwright-webkit-firefox:1.0.0
+  - docker.io/lohn/sbx-kit-playwright-webkit-firefox:1.0.1
 ```
 
 The kit installs system libraries at sandbox creation. Download the browser

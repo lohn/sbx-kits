@@ -3,7 +3,7 @@ schemaVersion: '3'
 kind: mixin
 
 displayName: Fontconfig
-description: Install Fontconfig tools and refresh the system font cache
+description: Install Fontconfig tools and index system fonts, including fonts from other sandbox kits
 sourceUrl: https://github.com/lohn/sbx-kits
 version: '1.0.0'
 licenses:
