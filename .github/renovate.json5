@@ -3,6 +3,7 @@
   "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
   "automerge": true,
   "automergeStrategy": "squash",
+  "prHourlyLimit": 0,
   "minimumReleaseAge": "3 days",
   "dockerfile": {
     // Kit descriptors start with a BuildKit syntax directive.
