@@ -1,17 +1,17 @@
 # syntax=docker/dockerfile:1
-FROM --platform=$BUILDPLATFORM busybox:1.37.0 AS build
+FROM --platform=$BUILDPLATFORM dhi.io/busybox:1.37.0-alpine AS build
 ARG FONT_VERSION
 ARG FONT_CHECKSUM
 
-ADD --checksum=sha256:${FONT_CHECKSUM} \
+ADD --chmod=0644 --checksum=sha256:${FONT_CHECKSUM} \
     https://github.com/notofonts/noto-cjk/releases/download/Sans${FONT_VERSION}/07_NotoSansCJKkr.zip /noto.zip
-RUN mkdir /fonts \
- && unzip -qj /noto.zip NotoSansCJKkr-Regular.otf NotoSansCJKkr-Bold.otf LICENSE -d /fonts \
- && mv /fonts/LICENSE /fonts/LICENSE.txt \
- && chmod 0644 /fonts/LICENSE.txt /fonts/NotoSansCJKkr-Regular.otf /fonts/NotoSansCJKkr-Bold.otf
+RUN mkdir /tmp/fonts \
+ && unzip -qj /noto.zip NotoSansCJKkr-Regular.otf NotoSansCJKkr-Bold.otf LICENSE -d /tmp/fonts \
+ && mv /tmp/fonts/LICENSE /tmp/fonts/LICENSE.txt \
+ && chmod 0644 /tmp/fonts/LICENSE.txt /tmp/fonts/NotoSansCJKkr-Regular.otf /tmp/fonts/NotoSansCJKkr-Bold.otf
 
 FROM scratch
-COPY --from=build /fonts/ /usr/local/share/fonts/noto-sans-kr/
+COPY --from=build --chown=0:0 /tmp/fonts/ /usr/local/share/fonts/noto-sans-kr/
 
 # Register the shorter CSS family name when Fontconfig scans the fonts.
 COPY <<'EOF' /etc/fonts/conf.d/65-noto-sans-kr.conf

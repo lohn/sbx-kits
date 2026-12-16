@@ -16,6 +16,12 @@
       "extractVersion": "^v(?<version>.+)$"
     },
     {
+      // Renovate's Docker datasource only reports push timestamps for Docker Hub.
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["dhi.io/**"],
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
+    },
+    {
       // Match the tag literally so Renovate checks its age before pinning the digest.
       "matchDatasources": ["docker"],
       "matchPackageNames": ["debian"],
