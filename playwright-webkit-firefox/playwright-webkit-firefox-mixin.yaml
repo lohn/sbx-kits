@@ -5,7 +5,7 @@ kind: mixin
 displayName: Playwright WebKit and Firefox
 description: Install Linux libraries for Playwright WebKit and Firefox. Download the browsers separately.
 sourceUrl: https://github.com/lohn/sbx-kits
-version: '1.0.0'
+version: '1.0.1'
 licenses:
   - MIT
 

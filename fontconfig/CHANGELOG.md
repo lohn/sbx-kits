@@ -1,3 +1,9 @@
+## 1.0.1
+
+### Other changes
+
+- Publish sandbox kits to Docker Hub (#13)
+
 ## 1.0.0
 
 ### Features

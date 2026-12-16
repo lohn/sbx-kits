@@ -1,3 +1,9 @@
+## 5.2.5-1
+
+### Other changes
+
+- Publish sandbox kits to Docker Hub (#13)
+
 ## 5.2.5-0
 
 ### Features
