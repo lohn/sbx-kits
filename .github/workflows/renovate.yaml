@@ -91,7 +91,7 @@ jobs:
             [{
               "hostType": "docker",
               "matchHost": "https://dhi.io",
-              "username": ${{ toJSON(secrets.DOCKERHUB_USERNAME) }},
+              "username": ${{ toJSON(vars.DOCKERHUB_USERNAME) }},
               "password": ${{ toJSON(secrets.DOCKERHUB_TOKEN) }}
             }]
           RENOVATE_ALLOWED_COMMANDS: '^bash blender/update-blender-checksum\.sh$'
