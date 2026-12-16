@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM --platform=$BUILDPLATFORM dhi.io/busybox:1.37.0-alpine AS build
+FROM --platform=$BUILDPLATFORM dhi.io/busybox:1.37.0-alpine@sha256:b695c7818237df2de1d7d34c510eb3bde51e1041371e1f050d8e77c11b28ffce AS build
 ARG FONT_VERSION
 ARG FONT_CHECKSUM
 
