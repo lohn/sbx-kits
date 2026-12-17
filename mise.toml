@@ -7,7 +7,7 @@ minimum_release_age = '3d'
 [tools]
 dprint = '0.67.1'
 git-cliff = '2.14.2'
-jactionlint = '2.7.1'
+jactionlint = '2.7.2'
 node = '26.15.0'
 'npm:renovate' = { version = '45.30.12', lazy = true, lazy_bins = [
   'renovate',
