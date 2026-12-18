@@ -12,12 +12,12 @@ licenses:
 
 args:
   version:
-    default: '5.2.5'
+    default: '5.2.6'
     pattern: '^5\.2\.[0-9]+$'
     description: Blender 5.2 LTS release (5.2.x)
     buildArg: BLENDER_VERSION
   checksum:
-    default: '6a93f1316ea794dec3027129fbc05f48b368184be25a8f993dd0301a6020a204'
+    default: 'cb46b4a3f2cb033e4a1813d024ca5b184bd8738194e5aca8e6d313cd8a4cde4e'
     pattern: '^[a-f0-9]{64}$'
     description: SHA-256 digest of the Linux x64 archive
     buildArg: BLENDER_CHECKSUM
