@@ -51,6 +51,11 @@ indicate that Fontconfig selected a fallback.
 
 ### Choosing a tag
 
+Use `latest` to follow the newest release of a kit. For example, a
+`1.0.1` release also updates `1.0` and `1` for users who want to stay
+within the same minor or major version. Blender tracks the 5.2 LTS
+series, so it publishes `5.2` and `latest` without a `5` tag.
+
 For Blender and fonts, use the upstream version to follow kit fixes or
 append a revision number to pin a specific build.
 
@@ -61,7 +66,7 @@ append a revision number to pin a specific build.
 | `docker.io/lohn/sbx-kit-blender:5.2.5-1` | The second kit revision for Blender 5.2.5. |
 
 When `5.2.5-1` is published, `5.2.5` points to that build and `5.2.5-0`
-stays unchanged. To upgrade Blender itself, select a new version explicitly.
+stays unchanged. Use `5.2` to follow Blender patch releases.
 
 The setup, Fontconfig, libatomic1, Node.js, and Playwright kits use fixed tags such as `1.0.1`.
 These tags pin the setup instructions. The versions of tools and packages

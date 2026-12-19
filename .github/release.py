@@ -91,6 +91,35 @@ def release_message(tags):
     return f"chore(release): publish {count} {noun}", body
 
 
+def release_requested(name, revision_range):
+    """Read each original message separately, preserving wrapped directives."""
+    messages = run(
+        "git",
+        "log",
+        "--format=%B",
+        "-z",
+        "--grep=^chore: release all kits",
+        r"--grep=\[release:",
+        revision_range,
+    )
+    for message in messages.split("\0"):
+        title = message.partition("\n\n")[0]
+        title = " ".join(title.splitlines())
+        if re.fullmatch(r"chore: release all kits(?: \(#\d+\))?", title):
+            return True
+        # A title suffix or a standalone body line can span multiple lines.
+        for match in re.finditer(
+            r"(?:\A.* |^[ \t]*)\[release:\s*([a-z0-9-]+(?:\s*,\s*[a-z0-9-]+)*)\s*\]"
+            r"(?: \(#\d+\))?[ \t]*$",
+            message,
+            re.MULTILINE,
+        ):
+            targets = [target.strip() for target in match[1].split(",")]
+            if targets == ["all"] or name in targets:
+                return True
+    return False
+
+
 def prepare(write):
     """Use the kit tag as a boundary even when many tags share one commit."""
     changes = {}
@@ -136,7 +165,10 @@ def prepare(write):
         context = cliff("--context", *args)
         releases = json.loads(context)
         if not releases or not releases[0]["commits"]:
-            continue
+            if not release_requested(name, f"{tag}..HEAD" if previous else "HEAD"):
+                continue
+            context = cliff("--context", "--with-commit", "chore: rebuild kit", *args)
+            releases = json.loads(context)
         release = releases[0]
         if previous and (release.get("previous") or {}).get("version") != tag:
             raise ValueError(f"{name}: git-cliff did not resolve {tag}")

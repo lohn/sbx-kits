@@ -12,8 +12,24 @@ from unittest.mock import patch
 from urllib.error import HTTPError
 
 import dockerhub
+from image_tags import aliases
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+class ImageTagsTest(unittest.TestCase):
+    def test_aliases(self):
+        self.assertEqual(aliases("1.0.1", []), ["1.0", "1", "latest"])
+        self.assertEqual(
+            aliases("5.2.6-0", [], major_tag=False), ["5.2.6", "5.2", "latest"]
+        )
+        self.assertEqual(aliases("2.004-1", []), ["2.004", "2", "latest"])
+
+    def test_older_release(self):
+        self.assertEqual(aliases("1.0.9", ["1.0.10"]), [])
+        self.assertEqual(aliases("1.0.9", ["1.1.0"]), ["1.0"])
+        self.assertEqual(aliases("1.0.9", ["2.0.0"]), ["1.0", "1"])
+        self.assertEqual(aliases("5.2.5-1", ["5.2.6-0"], major_tag=False), ["5.2.5"])
 
 
 class ReleaseTest(unittest.TestCase):
@@ -87,6 +103,73 @@ class ReleaseTest(unittest.TestCase):
         with (self.repo / kit / (file or f"{kit}-mixin.yaml")).open("a") as target:
             target.write(f"\n# {message}\n")
         self.commit(message)
+
+    def test_release_all_from_squashed_config_pr(self):
+        self.publish(self.merge())
+        config = self.repo / "blender/release.toml"
+        with config.open("a") as target:
+            target.write("major-tag = false\n")
+        self.commit("ci: change image tags [release: all] (#123)")
+        versions = self.merge()
+        self.assertEqual(len(versions), 4)
+        self.assertEqual(versions["fontconfig"], "1.0.1")
+        self.assertEqual(versions["blender"], "5.2.5-1")
+        self.publish(versions)
+        self.assertEqual(self.release("preview"), "No kit changes to release.")
+
+    def test_selected_releases_and_wrapping(self):
+        self.publish(self.merge())
+        for message, expected in [
+            ("ci: rebuild [release: blender]", {"blender"}),
+            (
+                "ci: rebuild [release: blender,\n\nfontconfig]",
+                {"blender", "fontconfig"},
+            ),
+            (
+                "ci: rebuild [release: blender,\nfontconfig] (#42)",
+                {"blender", "fontconfig"},
+            ),
+            (
+                "ci: rebuild (#42)\n\n[release: font-montserrat,\n font-noto-sans-jp]",
+                {"font-montserrat", "font-noto-sans-jp"},
+            ),
+            (
+                "ci: rebuild (#42)\n\n[release: all]",
+                {"blender", "fontconfig", "font-montserrat", "font-noto-sans-jp"},
+            ),
+        ]:
+            with self.subTest(message=message):
+                self.git("commit", "--allow-empty", "-qm", message)
+                versions = self.merge()
+                self.assertEqual(set(versions), expected)
+                self.publish(versions)
+                self.assertEqual(self.release("preview"), "No kit changes to release.")
+
+    def test_release_all_kits(self):
+        self.publish(self.merge())
+        self.git(
+            "commit",
+            "--allow-empty",
+            "-qm",
+            "docs: example\n\nchore: release all kits\nExample: [release: all]",
+        )
+        self.assertEqual(self.release("preview"), "No kit changes to release.")
+        self.git("commit", "--allow-empty", "-qm", "chore: release all kits")
+        self.change("fontconfig", "feat: add configuration")
+        versions = self.merge()
+        self.assertEqual(
+            versions,
+            {
+                "fontconfig": "1.1.0",
+                "blender": "5.2.5-1",
+                "font-noto-sans-jp": "2.004-1",
+                "font-montserrat": "9.000-1",
+            },
+        )
+        self.publish(versions)
+        self.assertEqual(self.release("preview"), "No kit changes to release.")
+        self.git("commit", "--allow-empty", "-qm", "chore: release all kits (#42)")
+        self.assertEqual(self.merge()["fontconfig"], "1.1.1")
 
     def test_initial_release_and_pending_merge(self):
         versions = self.merge()
