@@ -1,3 +1,9 @@
+## 2.5.0-2
+
+### Other changes
+
+- Rebuild kit
+
 ## 2.5.0-1
 
 ### Other changes

@@ -1,3 +1,9 @@
+## 5.2.6-1
+
+### Other changes
+
+- Rebuild kit
+
 ## 5.2.6-0
 
 ### Dependencies

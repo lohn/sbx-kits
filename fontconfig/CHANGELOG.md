@@ -1,3 +1,9 @@
+## 1.0.2
+
+### Other changes
+
+- Rebuild kit
+
 ## 1.0.1
 
 ### Other changes
