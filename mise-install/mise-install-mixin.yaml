@@ -10,11 +10,14 @@ licenses:
   - MIT
 
 args:
+  # Keep substitutions inside single-quoted shell strings.
   tools:
     default: ''
+    pattern: "^[^']*$"
     description: Space-separated tool names or tool@version specifications
   miseEnv:
     default: ''
+    pattern: "^[^']*$"
     description: Optional MISE_ENV for this installation only
 
 requires:
@@ -24,21 +27,16 @@ capabilities:
   - type: com.docker.sandbox/lifecycle@1
     config:
       startup:
-        - command:
-            - sh
-            - -c
-            - |
-              set -efu
-              cd "$WORKSPACE_DIR"
-              if [ -n "${2#env=}" ]; then
-                export MISE_ENV="${2#env=}"
-              fi
-              # Split tool specifications on whitespace with globbing disabled.
-              set -- ${1#tools=}
-              exec mise install -- "$@"
-            - mise-install
-            - tools=${{ kit.args.tools }}
-            - env=${{ kit.args.miseEnv }}
+        - command: |
+            set -efu
+            cd "$WORKSPACE_DIR"
+            tools='${{ kit.args.tools }}'
+            mise_env='${{ kit.args.miseEnv }}'
+            if [ -n "$mise_env" ]; then
+              export MISE_ENV="$mise_env"
+            fi
+            # Split on whitespace with pathname expansion disabled.
+            mise install -- $tools
           env: [WORKSPACE_DIR, HTTP_PROXY, HTTPS_PROXY, NO_PROXY]
           background: false
           user: agent
