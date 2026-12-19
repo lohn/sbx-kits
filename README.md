@@ -1,7 +1,7 @@
 # sbx-kits
 
 These [Docker Sandbox kits](https://github.com/docker/sandbox-kit-spec) add
-fonts, Blender, browser libraries, and persistent prompt history to Debian 13
+fonts, Blender, Node.js, browser libraries, and persistent prompt history to Debian 13
 workloads based on Docker Hardened Images (DHI).
 
 All kits are mixins. They support Linux amd64 and arm64, except for
@@ -22,6 +22,8 @@ Select a kit for its prerequisites, image tag, and usage examples.
 | [font-noto-sans-jp](font-noto-sans-jp/)                 | Noto Sans JP Regular and Bold for Japanese text.                                               |
 | [font-noto-sans-kr](font-noto-sans-kr/)                 | Noto Sans KR Regular and Bold for Korean text.                                                 |
 | [fontconfig](fontconfig/)                               | Font discovery tools and a refreshed system font cache.                                        |
+| [libatomic1](libatomic1/)                               | The GCC atomic operations library that Node.js builds such as those from mise need.            |
+| [nodejs](nodejs/)                                       | Node.js 22, 24 or 26 from the DHI Debian packages, plus npm if it is missing.                  |
 | [playwright-webkit-firefox](playwright-webkit-firefox/) | System libraries for Playwright's WebKit and Firefox builds. Download the browsers separately. |
 
 ## Use a published kit
@@ -61,7 +63,7 @@ append a revision number to pin a specific build.
 When `5.2.5-1` is published, `5.2.5` points to that build and `5.2.5-0`
 stays unchanged. To upgrade Blender itself, select a new version explicitly.
 
-The setup, Fontconfig, and Playwright kits use fixed tags such as `1.0.1`.
+The setup, Fontconfig, libatomic1, Node.js, and Playwright kits use fixed tags such as `1.0.1`.
 These tags pin the setup instructions. The versions of tools and packages
 installed during sandbox creation can vary.
 
