@@ -131,7 +131,7 @@ versioning-strategy = 'upstream-revision'
   `version: '${{ kit.args.version }}-0'` in the initial descriptor. A kit
   change increments the revision from `5.2.5-0` to `5.2.5-1`. Updating the
   upstream version to `5.2.6` resets the revision to `5.2.6-0`.
-- **`semver`** applies to setup kits, Fontconfig, and Playwright. Start with
+- **`semver`** applies to setup kits, Fontconfig, libatomic1, Node.js, and Playwright. Start with
   `version: '1.0.0'`. A breaking change bumps the major version, a `feat`
   bumps the minor version, and other changes bump the patch version.
   The highest applicable bump wins.

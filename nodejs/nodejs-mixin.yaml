@@ -1,0 +1,60 @@
+# syntax=docker/sandbox-kit:3@sha256:fcd2684c83ae7b17dd4b757d8ff1ab207908453cd457e013c21cc574fd6e20cd
+schemaVersion: '3'
+kind: mixin
+
+displayName: Node.js
+description: Install Node.js 22, 24 or 26 from the DHI Debian packages, plus npm if it is missing
+sourceUrl: https://github.com/lohn/sbx-kits
+version: '1.0.0'
+licenses:
+  - MIT
+
+args:
+  nodeVersion:
+    default: '26'
+    enum: ['22', '24', '26']
+    description: DHI Node.js major version to install
+
+requires:
+  - apt-get
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - deb.debian.org
+          - dhi.io
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      install:
+        - command: |
+            set -eu
+            set -- "nodejs-${{ kit.args.nodeVersion }}"
+            # Keep an existing npm, such as one from the npm-12 package.
+            if ! command -v npm >/dev/null 2>&1 || ! command -v npx >/dev/null 2>&1; then
+              set -- "$@" npm
+            fi
+            apt-get update
+            apt-get install -y --no-install-recommends "$@"
+            rm -rf /var/lib/apt/lists/*
+            node --version
+            npm --version
+          user: '0'
+          env: [HTTP_PROXY, HTTPS_PROXY]
+          description: Install Node.js ${{ kit.args.nodeVersion }} and npm if it is missing
+
+  - type: com.docker.sandbox/agent-context@1
+    optional: true
+    config: &agent-context
+      content: |
+        ## Node.js
+
+        Node.js ${{ kit.args.nodeVersion }} and npm are installed system-wide from the DHI Debian packages.
+        Run `node --version` to see the installed release. Use `npx` to run package binaries.
+        Package registry hosts such as registry.npmjs.org need their own network-policy grants.
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config: *agent-context
