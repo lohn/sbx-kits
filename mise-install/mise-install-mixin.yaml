@@ -1,0 +1,45 @@
+# syntax=docker/sandbox-kit:3@sha256:fcd2684c83ae7b17dd4b757d8ff1ab207908453cd457e013c21cc574fd6e20cd
+schemaVersion: '3'
+kind: mixin
+
+displayName: mise install
+description: Install project tools or selected tool versions with mise at sandbox startup
+sourceUrl: https://github.com/lohn/sbx-kits
+version: '1.0.0'
+licenses:
+  - MIT
+
+args:
+  tools:
+    default: ''
+    description: Space-separated tool names or tool@version specifications
+  miseEnv:
+    default: ''
+    description: Optional MISE_ENV for this installation only
+
+requires:
+  - mise
+
+capabilities:
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        - command:
+            - sh
+            - -c
+            - |
+              set -efu
+              cd "$WORKSPACE_DIR"
+              if [ -n "${2#env=}" ]; then
+                export MISE_ENV="${2#env=}"
+              fi
+              # Split tool specifications on whitespace with globbing disabled.
+              set -- ${1#tools=}
+              exec mise install -- "$@"
+            - mise-install
+            - tools=${{ kit.args.tools }}
+            - env=${{ kit.args.miseEnv }}
+          env: [WORKSPACE_DIR, HTTP_PROXY, HTTPS_PROXY, NO_PROXY]
+          background: false
+          user: agent
+          description: Install tools with mise in the workspace

@@ -23,6 +23,7 @@ Select a kit for its prerequisites, image tag, and usage examples.
 | [font-noto-sans-kr](font-noto-sans-kr/)                 | Noto Sans KR Regular and Bold for Korean text.                                                 |
 | [fontconfig](fontconfig/)                               | Font discovery tools and a refreshed system font cache.                                        |
 | [libatomic1](libatomic1/)                               | The GCC atomic operations library that Node.js builds such as those from mise need.            |
+| [mise-install](mise-install/)                           | Project tools or selected tool versions installed with mise on every startup.                  |
 | [nodejs](nodejs/)                                       | Node.js 22, 24 or 26 from the DHI Debian packages, plus npm if it is missing.                  |
 | [playwright-webkit-firefox](playwright-webkit-firefox/) | System libraries for Playwright's WebKit and Firefox builds. Download the browsers separately. |
 
