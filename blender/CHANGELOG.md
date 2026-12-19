@@ -1,3 +1,9 @@
+## 5.2.6-0
+
+### Dependencies
+
+- Update dependency blender to v5.2.6 (#3)
+
 ## 5.2.5-1
 
 ### Other changes
