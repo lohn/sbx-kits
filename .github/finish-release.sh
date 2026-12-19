@@ -6,9 +6,10 @@ source="docker://$IMAGE@$DIGEST"
 if [[ $RESUME != true ]]; then
   skopeo copy --all --preserve-digests "$source" "docker://$IMAGE:$VERSION"
 fi
-if [[ $VERSION == *-* ]]; then
-  skopeo copy --all --preserve-digests "$source" "docker://$IMAGE:${VERSION%-*}"
-fi
+read -ra image_tags <<<"$ALIASES"
+for alias in "${image_tags[@]}"; do
+  skopeo copy --all --preserve-digests "$source" "docker://$IMAGE:$alias"
+done
 
 # An existing release must point to the same merge commit.
 if gh release view "$tag" --json tagName >/dev/null 2>&1; then

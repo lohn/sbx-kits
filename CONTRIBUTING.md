@@ -121,10 +121,11 @@ RENOVATE_GITHUB_COM_TOKEN="$(gh auth token)" LOG_LEVEL=debug \
 ## Versioning
 
 Set `versioning-strategy` in each kit's `release.toml`. For example,
-[Blender](blender/release.toml) uses the following setting.
+[Blender](blender/release.toml) uses the following settings.
 
 ```toml
 versioning-strategy = 'upstream-revision'
+major-tag = false
 ```
 
 - **`upstream-revision`** applies to Blender and fonts. Use
@@ -135,6 +136,9 @@ versioning-strategy = 'upstream-revision'
   `version: '1.0.0'`. A breaking change bumps the major version, a `feat`
   bumps the minor version, and other changes bump the patch version.
   The highest applicable bump wins.
+
+Set `major-tag = false` for kits tied to a minor series. This omits the
+major Docker tag while retaining the minor tag and `latest`.
 
 The first release uses the version in the kit descriptor. After that,
 [git-cliff](cliff.toml) reads commits since the kit's last Git tag.
@@ -151,3 +155,33 @@ that PR merges, each kit gets its own Git tag, GitHub Release, and
 To see how your commits affect the next release, run `mise run release:preview`
 in a checkout with full history and tags. The preview reads commits up to
 `HEAD` and leaves the working tree unchanged.
+
+### Requesting kit releases
+
+Append a release directive to the squash commit title, for example
+`ci: publish additional Docker tags [release: all]`. Keep the directive
+when merging into `main`. A trailing PR number such as ` (#42)` is fine.
+
+- `[release: all]` requests every kit.
+- `[release: blender]` requests Blender.
+- `[release: claude-setup, codex-setup]` requests both setup kits.
+
+For long titles, put the directive on its own line in the squash commit
+body. You can wrap the list after a comma. Keep each kit name intact.
+
+```text
+ci: update shared setup logic (#42)
+
+[release: claude-setup,
+ codex-setup]
+```
+
+Requests add to the kits selected by file changes. Unchanged kits get
+a patch or revision bump. Kits with pending changes keep their normal
+version bump. Each kit's release tag marks the request as handled.
+
+For a rebuild without file changes, create an empty commit.
+
+```sh
+git commit --allow-empty -m "chore: release all kits"
+```

@@ -1,1 +1,2 @@
 versioning-strategy = 'upstream-revision'
+major-tag = false

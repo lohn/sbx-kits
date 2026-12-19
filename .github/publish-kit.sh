@@ -4,6 +4,7 @@ set -euo pipefail
 layout=$1
 image=$2
 version=$3
+kit=${image##*/sbx-kit-}
 source="oci:$layout:$version"
 annotations=$(skopeo inspect --raw "$source" | jq -ce '.annotations')
 if [[ $(jq -er '."org.opencontainers.image.version"' <<<"$annotations") != "$version" ]]; then
@@ -15,7 +16,6 @@ fi
 if [[ $version == *-* ]]; then
   base=${version%-*}
   revision=${version##*-}
-  kit=${image##*/sbx-kit-}
   jq -e --arg expected "$kit@$base" \
     '(."vnd.docker.sandbox.kit.descriptor" | fromjson).provides == [$expected]' \
     <<<"$annotations" >/dev/null || {
@@ -46,6 +46,9 @@ if [[ $version == *-* ]]; then
     fi
   done <<<"$tags"
 fi
+
+aliases=$(python3 .github/image_tags.py "$kit" "$version" <<<"$tags")
+echo "aliases=$aliases" >>"$GITHUB_OUTPUT"
 
 # A retry after assigning the fixed tag must reuse the attested image.
 if grep -Fxq "$version" <<<"$tags"; then

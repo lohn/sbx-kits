@@ -134,6 +134,7 @@ jobs:
           GH_TOKEN: ${{ steps.release-app.outputs.token }}
           IMAGE: ${{ steps.build.outputs.image }}
           DIGEST: ${{ steps.upload.outputs.digest }}
+          ALIASES: ${{ steps.upload.outputs.aliases }}
           RESUME: ${{ steps.upload.outputs.resume }}
         run: bash .github/finish-release.sh
       - name: Sync the released kit's description and README to Docker Hub
