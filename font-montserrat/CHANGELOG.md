@@ -1,3 +1,9 @@
+## 9.000-2
+
+### Other changes
+
+- Rebuild kit
+
 ## 9.000-1
 
 ### Other changes
