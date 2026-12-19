@@ -33,6 +33,8 @@ def metadata(path):
     # Resolve links to sibling kits and the tag guide outside GitHub.
     readme = readme.replace("](../README.md#", f"]({source}#")
     readme = re.sub(r"\]\(\.\./([a-z0-9-]+)/\)", rf"]({source}/tree/main/\1)", readme)
+    # Docker Hub renders line breaks inside a paragraph, so keep badges on one line.
+    readme = re.sub(r"(?m)^(\[!\[[^\n]*\)\]\([^)\n]*\))\n(?=\[!\[)", r"\1 ", readme)
     overview = f"{readme.rstrip()}\n\n[View lohn/sbx-kits on GitHub]({source})\n"
     description = descriptor["description"]
     if len(description.encode()) > 100 or len(overview.encode()) > 25000:

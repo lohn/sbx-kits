@@ -179,6 +179,9 @@ class DockerHubTest(unittest.TestCase):
                     readme,
                 )
                 self.assertNotIn("](../", readme)
+                badges = [line for line in readme.splitlines() if line.startswith("[![")]
+                self.assertEqual(len(badges), 1)
+                self.assertEqual(badges[0].count("[!["), 2)
 
     @patch("dockerhub.request")
     def test_prepare_never_publishes_metadata(self, request):
