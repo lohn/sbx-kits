@@ -6,7 +6,7 @@ kind: mixin
 displayName: Blender
 description: Run Blender 5.2 LTS headlessly on Linux amd64 and keep user settings on the host
 sourceUrl: https://github.com/lohn/sbx-kits
-version: '${{ kit.args.version }}-1'
+version: '${{ kit.args.version }}-0'
 licenses:
   - GPL-3.0-or-later
 
