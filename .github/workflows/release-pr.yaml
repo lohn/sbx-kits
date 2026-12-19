@@ -61,7 +61,7 @@ jobs:
           sign-commits: true
           delete-branch: true
           add-paths: |
-            */*-mixin.yaml
+            [a-z0-9]*/*.yaml
             */CHANGELOG.md
       - name: Enable squash auto-merge
         if: steps.pr.outputs.pull-request-number && steps.prepare.outputs.title

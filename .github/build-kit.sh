@@ -4,7 +4,7 @@ set -euo pipefail
 kit=$1
 image=$2
 layout=$3
-descriptor="$kit/$kit-mixin.yaml"
+descriptor="$kit/$kit.yaml"
 platforms=linux/amd64,linux/arm64
 version=$(yq -r '.version' "$descriptor")
 source_url=$(yq -er '.sourceUrl' "$descriptor")

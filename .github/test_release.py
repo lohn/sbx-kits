@@ -60,7 +60,7 @@ class ReleaseTest(unittest.TestCase):
         if upstream:
             descriptor = "version: '${{ kit.args.version }}-0'\n"
             descriptor += f"args:\n  version:\n    default: '{upstream}'\n"
-        (directory / f"{kit}-mixin.yaml").write_text(descriptor)
+        (directory / f"{kit}.yaml").write_text(descriptor)
         (directory / "release.toml").write_text(f"versioning-strategy = '{strategy}'\n")
 
     def git(self, *args):
@@ -100,7 +100,7 @@ class ReleaseTest(unittest.TestCase):
             self.git("tag", f"{kit}@{version}")
 
     def change(self, kit, message, file=None):
-        with (self.repo / kit / (file or f"{kit}-mixin.yaml")).open("a") as target:
+        with (self.repo / kit / (file or f"{kit}.yaml")).open("a") as target:
             target.write(f"\n# {message}\n")
         self.commit(message)
 
@@ -224,7 +224,7 @@ class ReleaseTest(unittest.TestCase):
     def test_independent_versions_and_history(self):
         self.publish(self.merge())
         self.change(
-            "blender", "chore(deps): update build image", "blender-mixin.dockerfile"
+            "blender", "chore(deps): update build image", "blender.dockerfile"
         )
         self.change("fontconfig", "fix: rebuild font cache")
         preview = self.release("preview")
@@ -238,7 +238,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertIn("## 1.0.0", log)
         self.assertNotIn("build image", log)
         self.change("fontconfig", "feat(fontconfig): add font alias")
-        path = self.repo / "blender/blender-mixin.yaml"
+        path = self.repo / "blender/blender.yaml"
         path.write_text(path.read_text().replace("'5.2.5'", "'5.2.6'"))
         self.commit("chore(deps): update blender")
         versions = self.merge()
@@ -250,7 +250,8 @@ class ReleaseTest(unittest.TestCase):
 
 class DockerHubTest(unittest.TestCase):
     def test_kit_overviews(self):
-        for path in ROOT.glob("*/*-mixin.yaml"):
+        for config in ROOT.glob("*/release.toml"):
+            path = config.parent / f"{config.parent.name}.yaml"
             kit = path.parent.name
             with self.subTest(kit=kit):
                 fields = dockerhub.metadata(path)

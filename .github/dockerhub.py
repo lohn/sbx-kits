@@ -91,7 +91,7 @@ def main():
     if args.command == "prepare":
         prepare(namespace, token, args.kit)
     else:
-        path = Path(args.kit, f"{args.kit}-mixin.yaml")
+        path = Path(args.kit, f"{args.kit}.yaml")
         sync(namespace, token, args.kit, metadata(path))
 
 

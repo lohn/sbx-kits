@@ -21,14 +21,14 @@ def run(*args, stdin=None):
 
 
 def kits():
-    names = {p.parent.name for p in Path(".").glob("*/*-mixin.yaml")}
+    names = {p.parent.name for p in Path(".").glob("*/*.yaml") if p.stem == p.parent.name}
     names.update(p.parent.name for p in Path(".").glob("*/release.toml"))
     for name in sorted(names):
         if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name):
             raise ValueError(f"Invalid kit directory: {name}")
         config = Path(name, "release.toml")
         strategy = tomllib.loads(config.read_text())["versioning-strategy"]
-        descriptor = Path(name, f"{name}-mixin.yaml")
+        descriptor = Path(name, f"{name}.yaml")
         data = json.loads(run("yq", "-o=json", ".", descriptor))
         version = data["version"]
         if strategy == "upstream-revision":

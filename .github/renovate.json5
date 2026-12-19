@@ -14,7 +14,7 @@
   ],
   "dockerfile": {
     // Kit descriptors start with a BuildKit syntax directive.
-    "managerFilePatterns": ["**/*-mixin.yaml"]
+    "managerFilePatterns": ["[a-z0-9]*/*.yaml"]
   },
   "packageRules": [
     {
@@ -45,7 +45,7 @@
       "platformAutomerge": false,
       "postUpgradeTasks": {
         "commands": ["bash blender/update-blender-checksum.sh"],
-        "fileFilters": ["blender/blender-mixin.yaml"]
+        "fileFilters": ["blender/blender.yaml"]
       }
     },
     {
@@ -63,14 +63,14 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["blender/blender-mixin.yaml"],
+      "managerFilePatterns": ["blender/blender.yaml"],
       "matchStrings": ["version:\\s+default: '(?<currentValue>5\\.2\\.\\d+)'"],
       "depNameTemplate": "blender",
       "datasourceTemplate": "custom.blender"
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["font-ibm-plex-{mono,sans}/*-mixin.yaml"],
+      "managerFilePatterns": ["font-ibm-plex-{mono,sans}/*.yaml"],
       "matchStrings": [
         "version:\\s+default: '(?<currentValue>\\d+\\.\\d+\\.\\d+)'[\\s\\S]*?checksum:\\s+default: '(?<currentDigest>[a-f0-9]{64})'"
       ],
@@ -81,7 +81,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["font-noto-sans-{jp,kr}/*-mixin.yaml"],
+      "managerFilePatterns": ["font-noto-sans-{jp,kr}/*.yaml"],
       "matchStrings": [
         "version:\\s+default: '(?<currentValue>\\d+\\.\\d+)'[\\s\\S]*?checksum:\\s+default: '(?<currentDigest>[a-f0-9]{64})'"
       ],

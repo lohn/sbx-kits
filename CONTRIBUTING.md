@@ -2,8 +2,8 @@
 
 ## Change or add a kit
 
-Edit `<kit>/<kit>-mixin.yaml` to change a kit's metadata, requirements, or
-setup commands. For kits that bundle files, edit `<kit>/<kit>-mixin.dockerfile`
+Edit `<kit>/<kit>.yaml` to change a kit's metadata, requirements, or
+setup commands. For kits that bundle files, edit `<kit>/<kit>.dockerfile`
 to change how the image is built.
 
 For a new kit, use a lowercase directory name with hyphens between words,
