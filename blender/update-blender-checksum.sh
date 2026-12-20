@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-descriptor=blender/blender-mixin.yaml
+descriptor=blender/blender.yaml
 version=$(yq -er '.args.version.default' "$descriptor")
 if [[ ! $version =~ ^5\.2\.[0-9]+$ ]]; then
   echo "Expected a Blender 5.2 LTS version, got $version" >&2
