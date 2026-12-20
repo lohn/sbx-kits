@@ -22,6 +22,11 @@
       "pinDigests": false
     },
     {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/lohn/sbx-kit-*"],
+      "minimumReleaseAge": "0 days"
+    },
+    {
       "matchManagers": ["mise"],
       "matchPackageNames": ["jdx/jactionlint"],
       "extractVersion": "^v(?<version>.+)$"
