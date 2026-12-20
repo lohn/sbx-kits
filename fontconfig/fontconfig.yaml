@@ -5,7 +5,7 @@ kind: mixin
 displayName: Fontconfig
 description: Install Fontconfig tools and index system fonts, including fonts from other sandbox kits
 sourceUrl: https://github.com/lohn/sbx-kits
-version: '1.0.2'
+version: '1.0.3'
 licenses:
   - MIT
 

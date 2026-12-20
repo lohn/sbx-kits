@@ -5,7 +5,7 @@ kind: mixin
 displayName: Node.js
 description: Install Node.js 22, 24 or 26 from the DHI Debian packages, plus npm if it is missing
 sourceUrl: https://github.com/lohn/sbx-kits
-version: '1.0.0'
+version: '1.0.1'
 licenses:
   - MIT
 

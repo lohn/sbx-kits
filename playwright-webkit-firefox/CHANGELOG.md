@@ -1,3 +1,9 @@
+## 1.0.3
+
+### Other changes
+
+- Drop the -mixin suffix from kit descriptors and Dockerfiles (#31)
+
 ## 1.0.2
 
 ### Other changes

@@ -1,3 +1,13 @@
+## 1.3.6-3
+
+### Dependencies
+
+- Update dhi.io/busybox:1.37.0-alpine docker digest to 391cbc4 (#22)
+
+### Other changes
+
+- Drop the -mixin suffix from kit descriptors and Dockerfiles (#31)
+
 ## 1.3.6-2
 
 ### Other changes
