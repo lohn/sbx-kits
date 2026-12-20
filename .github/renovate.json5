@@ -18,6 +18,15 @@
   },
   "packageRules": [
     {
+      "matchFileNames": ["sbxenv.yaml"],
+      "pinDigests": false
+    },
+    {
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/lohn/sbx-kit-*"],
+      "minimumReleaseAge": "0 days"
+    },
+    {
       "matchManagers": ["mise"],
       "matchPackageNames": ["jdx/jactionlint"],
       "extractVersion": "^v(?<version>.+)$"
@@ -54,6 +63,16 @@
     }
   ],
   "customManagers": [
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^sbxenv\\.yaml$/"],
+      "matchStrings": [
+        "- +(?<depName>docker\\.io/[\\w.-]+/[\\w.-]+):(?<currentValue>[\\w.-]+)"
+      ],
+      "datasourceTemplate": "docker",
+      // sbx/mise uses a numeric build suffix that can change independently.
+      "versioningTemplate": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(?:-(?<build>\\d+))?$"
+    },
     {
       "customType": "regex",
       "managerFilePatterns": ["/^\\.dprint\\.json$/"],
