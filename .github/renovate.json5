@@ -29,7 +29,9 @@
     {
       "matchManagers": ["mise"],
       "matchPackageNames": ["jdx/jactionlint"],
-      "extractVersion": "^v(?<version>.+)$"
+      "extractVersion": "^v(?<version>.+)$",
+      // v3 renamed jactionlint to arbitre, so mise cannot install it under this name.
+      "allowedVersions": "<3.0.0"
     },
     {
       // Renovate's Docker datasource only reports push timestamps for Docker Hub.
