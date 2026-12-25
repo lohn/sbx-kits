@@ -1,6 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":semanticCommits", "helpers:pinGitHubActionDigests", "docker:pinDigests"],
+  // Moving to arbitre needs verification first. Until then, do not propose replacing jactionlint.
+  "ignorePresets": ["replacements:jactionlint-to-arbitre"],
   "automerge": true,
   "automergeStrategy": "squash",
   "prHourlyLimit": 0,
