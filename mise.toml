@@ -5,7 +5,7 @@ lockfile = true
 minimum_release_age = '3d'
 
 [tools]
-dprint = '0.67.1'
+dprint = '0.67.2'
 git-cliff = '2.14.2'
 jactionlint = '2.7.2'
 node = '26.15.1'
