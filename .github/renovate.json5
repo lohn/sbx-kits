@@ -81,7 +81,7 @@
     },
     {
       "customType": "regex",
-      "managerFilePatterns": ["/^\\.dprint\\.json$/"],
+      "managerFilePatterns": ["/^\\.dprint\\.jsonc$/"],
       "matchStrings": ["\"npm:(?<depName>[^\"\\s]+)@(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
       "datasourceTemplate": "npm",
       "versioningTemplate": "npm"

@@ -1,4 +1,4 @@
-name: Release kits
+name: Release
 
 on:
   pull_request:
