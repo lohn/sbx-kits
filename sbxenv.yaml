@@ -10,7 +10,7 @@ kits:
   - docker.io/sbx/codex-mixin:0.177.4
   - docker.io/sbx/codex-sessions:1.1.0
   - docker.io/sbx/git-ssh-sign:1.0.4
-  - docker.io/sbx/mise:2026.12.14-0
+  - docker.io/sbx/mise:2026.12.15-0
   - docker.io/lohn/sbx-kit-claude-setup:1.0.3
   - docker.io/lohn/sbx-kit-codex-setup:1.0.3
   - docker.io/lohn/sbx-kit-libatomic1:1.0.1
