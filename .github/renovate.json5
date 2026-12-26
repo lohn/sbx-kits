@@ -28,6 +28,21 @@
   },
   "packageRules": [
     {
+      // PRs that change adjacent lines of mise.toml conflict, so update the development tools together.
+      // Node.js can change what is built or how it runs, so it stays separate.
+      "matchManagers": ["mise"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "matchDepNames": ["!node"],
+      "groupName": "mise tools"
+    },
+    {
+      // PRs that change adjacent lines of sbxenv.yaml conflict, so update these kits together.
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["docker.io/lohn/sbx-kit-*"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "sbx kits"
+    },
+    {
       "matchFileNames": ["sbxenv.yaml"],
       "pinDigests": false
     },
