@@ -3,12 +3,14 @@
   "extends": [
     "config:recommended",
     ":semanticCommits",
-    "helpers:pinGitHubActionDigests",
+    "helpers:pinGitHubActionDigestsToSemver",
     "docker:pinDigests",
     ":timezone(Asia/Tokyo)"
   ],
   // Moving to arbitre needs verification first. Until then, do not propose replacing jactionlint.
   "ignorePresets": ["replacements:jactionlint-to-arbitre"],
+  // Let Renovate open a PR when its config options are renamed or removed.
+  "configMigration": true,
   "automerge": true,
   "automergeStrategy": "squash",
   "prHourlyLimit": 0,
@@ -45,13 +47,7 @@
       // Renovate's Docker datasource only reports push timestamps for Docker Hub.
       "matchDatasources": ["docker"],
       "matchPackageNames": ["dhi.io/**"],
-      "minimumReleaseAgeBehaviour": "timestamp-optional",
-      "pinDigest": {
-        "groupName": "DHI image digests",
-        "groupSlug": "pin-dhi-digests",
-        "groupSingleUpdates": true,
-        "group": { "commitMessageTopic": "DHI image digests" }
-      }
+      "minimumReleaseAgeBehaviour": "timestamp-optional"
     },
     {
       "matchPackageNames": ["docker/sandbox-kit"],
