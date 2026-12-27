@@ -15,6 +15,8 @@ whether its updates are grouped, and change `packageRules` in
   built or how it runs, as `node` does.
 - **`docker.io/lohn/sbx-kit-*` in `sbxenv.yaml`**: minor and patch updates go
   into the `sbx kits` group for the same reason.
+- **Plugins in `.dprint.jsonc`**: minor and patch updates go into the
+  `dprint plugins` group for the same reason.
 - **Versions that must match across files**: give them their own group, placed
   after the general rules so that it takes precedence.
 - **Everything else**, including major updates: leave it ungrouped, so that one
