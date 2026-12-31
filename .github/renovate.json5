@@ -42,6 +42,13 @@
       "groupName": "mise tools"
     },
     {
+      // Renovate is released almost daily, so update it only from Sunday noon to Monday 9:00.
+      // It needs its own group because a group shares one schedule.
+      "matchPackageNames": ["renovate"],
+      "groupName": "renovate",
+      "schedule": ["* 12-23 * * 0", "* 0-8 * * 1"]
+    },
+    {
       // PRs that change adjacent lines of sbxenv.yaml conflict, so update these kits together.
       "matchDatasources": ["docker"],
       "matchPackageNames": ["docker.io/lohn/sbx-kit-*"],
