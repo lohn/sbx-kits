@@ -1,3 +1,9 @@
+## 5.2.6-3
+
+### Dependencies
+
+- Update dhi.io/busybox:1.37.0-alpine docker digest to d6b4b4f (#74)
+
 ## 5.2.6-2
 
 ### Dependencies
